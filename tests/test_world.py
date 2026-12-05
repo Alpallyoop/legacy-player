@@ -109,9 +109,10 @@ class Holidays(unittest.TestCase):
 
 
 class StartAndNav(unittest.TestCase):
-    def test_tabs_are_home_library_servers_tv_setup(self):
+    def test_tabs_are_home_library_servers_setup_and_tv_mode_is_in_the_footer(self):
         line = PAGE[PAGE.index("const PRIMARY="):].split("\n", 1)[0]
-        self.assertEqual(["home", "library", "servers", "tv", "setup"], re.findall(r'\["(\w+)","', line))     # TV mode replaced Console mode
+        self.assertEqual(["home", "library", "servers", "setup"], re.findall(r'\["(\w+)","', line))
+        self.assertIn('id="foottv"', PAGE)                 # TV mode sits in the middle of the footer bar
 
     def test_start_page_hook_for_tv_mode(self):
         self.assertIn('start==="tv"&&!S.tvBooted&&typeof enterTvMode==="function")enterTvMode({intro:true})', PAGE)

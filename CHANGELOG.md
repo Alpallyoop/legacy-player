@@ -16,6 +16,42 @@ never released), with everything since. The merge is described in `docs/audits/M
 
 ### Added
 
+- **A footer bar.** The controller pill ("No pad · Arrow keys") and the online pill sit in a bar at the bottom, with a
+  small glitching TV in the middle that enters TV mode. TV mode is no longer a top tab, and Home has the same little TV
+  next to the welcome ("Enter TV mode" on hover).
+- **Side navigation** opens when the mouse rests on the left edge, or when a controller or the arrow keys go left
+  past the first thing on the page.
+- **Notifications.** A bell at the top right collects friend requests, invites and messages; a pop-up opens the right
+  Friends tab. The Online menu no longer holds friends items.
+- **Friends page in tabs**: Overview, Friends, Messages, Requests, Invites and Blocked. The header shows how many
+  friends are active (green) and inactive (grey) and, at the far right, your friend code hidden behind an eye, with a
+  copy button once shown.
+- **Profile menu** with your card (online status, friend code), shortcuts, Fast start server, and collapsible Theme,
+  Background and Martin sections. **Martin can wear a collar** in eight colours.
+- **Display and video** now holds where games open (grouped by Nintendo, PlayStation, Xbox and all-in-one emulators,
+  each with Ask / Full screen / Window) and the picture for every console in one page, plus a **test bench**: pick a
+  game (the disc drive opens and closes), press Start, watch a demo play at the chosen resolution with your picture
+  settings live, go full view, or try it in the real emulator.
+- **Preferences in tabs** (Look, Home, Play, Audio, TV mode, Overlay) with a line saying what each holds; every section
+  opens and folds and stays the way you left it. Settings groups fold the same way.
+- **Audio**: app volume (TV mode sounds and tests), game volume and mute-when-in-the-background for RetroArch, and a
+  speaker and microphone test.
+- **Controllers**: "Who plays" shows Player 1 to 4 and the device each uses (Player 1 also has the keyboard and mouse);
+  the mapping device list says which player each pad is; keyboard keys are mapped in the same boxes as a controller and
+  light up when held; and a **peripheral lab** tries every pad, the keyboard, the mouse, the speakers and the microphone
+  (nothing is recorded or sent).
+- **Controls set up when a game starts** (Preferences > Play > Controllers, on by default): connected pads become the
+  next free players and RetroArch gets each player's pad and your keyboard keys; Dolphin's GameCube pads follow the same
+  switch. New setting **Left stick also moves the d-pad**: only for consoles that had no stick (default), never, or always.
+- **Storage** by drive, by console and game by game, sortable biggest or smallest first, with a search, drill-in, and
+  Show in folder.
+- **The app opens on the monitor you play on** (the one chosen for games, else the one the mouse is on) at a size that
+  suits it, instead of a fixed 1280x860.
+- **Themed dropdowns** everywhere instead of the system's grey ones, console icons on filters, the engines table and
+  the waiting room, and the emulator cards on Home and Setup drift slowly across, with Martin licking his paws where a
+  card would be missing.
+- **Esc in TV mode** asks once more with "Exit and don't ask again", or leaves straight away (setting).
+
 - **Drag a game onto a collection, like Steam.** In the Library, drag a game by its cover: its cover art follows the
   pointer and a bar appears at the top with "DRAG HERE to remove (the game) from the (collection) collection" when you
   are looking at a collection or Favorites, "DRAG HERE to add (the game) to FAVORITES", and "DRAG and HOLD HERE to
@@ -140,6 +176,14 @@ never released), with everything since. The merge is described in `docs/audits/M
 
 ### Fixed
 
+- **Moving the stick pressed the d-pad or A in RetroArch.** Each digital control is now written with exactly one input
+  and its other kind cleared, the sticks and triggers are written as analog inputs, and the mapping panel no longer
+  takes a stick nudge for a button or the d-pad.
+- **D-pads on DirectInput pads did nothing in RetroArch**: a mapped pad that is not in the standard layout (its d-pad a
+  hat switch) is now written too, instead of being left to RetroArch's guess.
+- **Doctor chat bubbles cut long text off**; they now wrap to as many lines as needed.
+- **The Controllers page showed nothing under "Your controllers"** until a pad was connected; it now says none is.
+- The page behind TV mode kept animating unseen; it now pauses.
 - **Self-update fails closed on a bad release.** An empty or malformed `.sha256` file, a download that is not the size
   GitHub lists, or a download over 1 GB now stops the update with a plain message and installs nothing (an empty
   checksum file used to crash the update with an internal error).

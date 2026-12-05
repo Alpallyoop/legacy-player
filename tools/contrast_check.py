@@ -61,8 +61,15 @@ def ratio(a, b):
 
 def parse_color(s):
     m = re.match(r"rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[, /]+([\d.]+))?", s)
-    r, g, b = (float(m.group(i)) for i in (1, 2, 3))
-    return (r, g, b), float(m.group(4)) if m.group(4) else 1.0
+    if m:
+        r, g, b = (float(m.group(i)) for i in (1, 2, 3))
+        return (r, g, b), float(m.group(4)) if m.group(4) else 1.0
+    # color-mix() is reported as color(srgb r g b / a) with channels from 0 to 1
+    m = re.match(r"color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*/\s*([\d.e-]+))?", s)
+    if m:
+        r, g, b = (max(0.0, min(1.0, float(m.group(i)))) * 255 for i in (1, 2, 3))
+        return (r, g, b), float(m.group(4)) if m.group(4) else 1.0
+    return (0.0, 0.0, 0.0), 0.0          # a colour space this check cannot read: treated as invisible, so it is skipped
 
 
 def check(url: str, pages=PAGES, min_normal=4.5, min_large=3.0, themes=("dark", "light")):

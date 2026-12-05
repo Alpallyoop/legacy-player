@@ -456,6 +456,7 @@ class TvModeTests(_TvApp):
         page = self.open(start_page="home", pad=True)
         page.evaluate('nav("controllers")')
         page.wait_for_selector(".lpanel")
+        page.locator(".lpanel").scroll_into_view_if_needed()     # the panel only draws while it is on screen
         self.until(page, "!document.querySelector('.lpanel').classList.contains('none')")
         self.assertIn("Test Pad", page.inner_text(".lpanel"))
         self.assertEqual(0, page.locator('.lpanel [data-s="0"].on').count())
@@ -909,7 +910,7 @@ class TvControllerTests(_TvApp):
         page = self.open(start_page="home")
         page.wait_for_selector("text=Your emulators")
         self.assertNotIn("Console mode", page.inner_text("#nav"))
-        page.click("#nav >> text=TV mode")                 # the tab that was Console mode
+        page.click("#foottv")                              # TV mode, in the middle of the footer bar
         self.ready(page)
         page.evaluate("exitTvMode()")
         self.until(page, "!document.querySelector('#tvmode')", 3)

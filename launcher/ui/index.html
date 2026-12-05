@@ -71,7 +71,7 @@ option{background:#141a33;color:#eef1ff}
 .wtile{display:flex;flex-direction:column;gap:4px;text-align:left;padding:6px 6px 8px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font:inherit;transition:transform .12s,border-color .15s}
 .wtile:hover{border-color:var(--accent);transform:translateY(-2px)}.wtile.on{outline:3px solid var(--accent);outline-offset:1px;border-color:transparent}.wtile:focus-visible{outline:3px solid var(--text);outline-offset:1px}
 .wtile .wthumb{width:100%;aspect-ratio:120/54;height:auto;border-radius:8px;image-rendering:pixelated;display:block;border:1px solid var(--line)}
-.wtile b{font-size:.9rem;padding:0 2px}.wtile span{font-size:.74rem;color:var(--mute);padding:0 2px;line-height:1.3}
+.wtile b{font-size:.9rem;padding:0 2px}.wtile span{font-size:.74rem;color:color-mix(in srgb,var(--text) 72%,var(--mute));padding:0 2px;line-height:1.3}
 .themes .wsw{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);padding:0;cursor:pointer;image-rendering:pixelated}
 .themes .wsw.on{outline:3px solid var(--accent);outline-offset:2px}.themes .wsw:focus-visible{outline:3px solid var(--text);outline-offset:2px}
 /* holidays: the one-time question and the note in the theme pickers */
@@ -165,7 +165,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .badge.experimental,.badge.not-practical{color:var(--warn);border-color:var(--warn)}
 .list .game{flex-direction:row;align-items:center;min-height:0;padding:10px 14px}
 .muted{color:var(--mute)}.small{font-size:.85rem}.bad{color:var(--bad)}.good{color:var(--accent2)}.warn{color:var(--warn)}
-.why{background:var(--panel2);border-left:3px solid var(--accent);padding:9px 14px;border-radius:10px;margin:8px 0 14px;color:var(--mute);font-size:.9rem}
+.why{background:var(--panel2);border-left:3px solid var(--accent);padding:9px 14px;border-radius:10px;margin:8px 0 14px;color:color-mix(in srgb,var(--text) 72%,var(--mute));font-size:.9rem}.why a,.why .linkbtn,.why button.link{color:var(--text);text-decoration:underline}
 .i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--mute);color:var(--mute);font-size:.7rem;cursor:pointer;margin-left:6px;background:none}
 table{border-collapse:collapse;width:100%}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{color:var(--mute);font-weight:600;font-size:.82rem}
 tr.avg td{border-top:2px solid var(--line)}
@@ -799,7 +799,7 @@ main{padding-bottom:84px}
 .fold{border:1px solid var(--line);border-radius:14px;background:var(--glass,#ffffff0d);margin:10px 0}
 .foldhead{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:var(--text);background:transparent;border:0;padding:12px 14px;cursor:pointer;text-align:left;border-radius:14px}
 .foldhead:hover,.foldhead:focus-visible{background:var(--glass,#ffffff10)}
-.foldic{font-size:1.15rem;width:24px;text-align:center}.foldt{flex:1;font-weight:800;display:flex;flex-direction:column;gap:2px}.foldd{font-weight:400;font-size:.8rem;color:var(--mute)}
+.foldic{font-size:1.15rem;width:24px;text-align:center}.foldt{flex:1;font-weight:800;display:flex;flex-direction:column;gap:2px}.foldd{font-weight:400;font-size:.8rem;color:color-mix(in srgb,var(--text) 70%,var(--mute))}
 .chev{transition:transform .15s}.fold:not(.open) .chev{transform:rotate(-90deg)}.fold:not(.open)>.foldbody{display:none}.foldbody{padding:0 14px 12px}
 .mfold{margin:4px 6px;border-radius:10px}.mfold .foldhead{padding:8px 10px}.mfold .foldbody{padding:0 8px 8px}
 .pmenu{min-width:330px;max-width:360px;white-space:normal}
@@ -856,7 +856,7 @@ main{padding-bottom:84px}
 .ddbtn{display:inline-flex;align-items:center;gap:8px;width:100%;min-width:72px;font:inherit;color:var(--text);text-align:left;cursor:pointer;
  background:var(--glass,#ffffff12);border:1px solid var(--line);border-radius:12px;padding:8px 12px;transition:border-color .12s,background .12s}
 .ddbtn:hover{border-color:color-mix(in srgb,var(--accent,#7a5cff) 60%,var(--line))}.ddbtn:focus-visible,.ddbtn[aria-expanded="true"]{outline:none;border-color:var(--accent,#7a5cff);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#7a5cff) 30%,transparent)}
-.ddbtn:disabled{opacity:.5;cursor:default}.ddv{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ddc{opacity:.7;font-size:.8em}
+.ddbtn:disabled{opacity:.5;cursor:default}.ddv{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ddc{font-size:.8em}
 .ddwrap.small .ddbtn{padding:4px 9px;font-size:.85rem;border-radius:9px}
 .ddlist{position:fixed;z-index:200;overflow:auto;padding:5px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent,#7a5cff) 45%,var(--line));
  background:linear-gradient(color-mix(in srgb,var(--accent,#7a5cff) 12%,transparent),transparent),linear-gradient(var(--panel),var(--panel)),var(--bg,#0b0d1f);box-shadow:0 16px 40px #000a;animation:ddin .1s ease-out}
@@ -868,7 +868,7 @@ main{padding-bottom:84px}
 .storehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
 .stabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
 .stab{display:inline-flex;gap:6px;align-items:center;font:inherit;color:var(--text);background:transparent;border:0;border-radius:9px;padding:7px 12px;cursor:pointer}
-.stab.on{background:var(--accent,#7a5cff);color:#fff;font-weight:800}.stab:hover:not(.on){background:var(--panel2)}
+.stab.on{background:color-mix(in srgb,var(--accent,#7a5cff) 24%,var(--panel));color:var(--text);font-weight:800;box-shadow:inset 0 0 0 2px var(--accent,#7a5cff)}.stab:hover:not(.on){background:var(--panel2)}
 .sbar{flex:1;min-width:80px;height:9px;border-radius:9px;background:var(--panel2);overflow:hidden}.sbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent,#7a5cff),#3be0a8);border-radius:9px}
 .sbar.drive i{background:linear-gradient(90deg,#4f8cff,#7a5cff)}
 .sstack{display:flex;height:16px;border-radius:9px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}.sstack i{display:block;min-width:2px}
@@ -925,8 +925,8 @@ main{padding-bottom:84px}
 .ptabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:110px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 @media(max-width:860px){.ptabs{flex-direction:row;flex-wrap:wrap;position:static}}
 .ptab{display:flex;align-items:center;gap:10px;font:inherit;color:var(--text);text-align:left;background:transparent;border:0;border-radius:10px;padding:10px 12px;cursor:pointer}
-.ptab:hover{background:var(--panel2)}.ptab.on{background:var(--accent,#7a5cff);color:#fff;font-weight:800}
-.ptdesc{margin:2px 0 6px}.setrow{margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}.setrow:last-child{border-bottom:0}
+.ptab:hover{background:var(--panel2)}.ptab.on{background:color-mix(in srgb,var(--accent,#7a5cff) 24%,var(--panel));color:var(--text);font-weight:800;box-shadow:inset 0 0 0 2px var(--accent,#7a5cff)}
+.ptdesc{margin:2px 0 6px}.setrow{margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}.setrow .muted{color:color-mix(in srgb,var(--text) 70%,var(--mute))}.setrow:last-child{border-bottom:0}
 .volctl{display:inline-flex;align-items:center;gap:10px}.volctl input{width:200px;accent-color:var(--accent,#7a5cff)}.volv{min-width:44px;text-align:right}
 .meter{flex:1;max-width:240px;height:12px;border-radius:8px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3be0a8,#ffd23f,#e5484d);transition:width .05s}
 /* players, keyboard mapping and the peripheral lab (Controllers page) */
@@ -940,6 +940,8 @@ main{padding-bottom:84px}
 .mpad{position:relative;height:120px;border:1px dashed var(--line);border-radius:8px;overflow:hidden;cursor:crosshair;touch-action:none}
 .mdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent);left:50%;top:50%;pointer-events:none}
 .mb{padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px}.mb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* TV mode covers the page: the page behind it stops animating (drift strips, the glitching TV) so nothing runs unseen */
+body:has(#tvmode.in) #main *,body:has(#tvmode.in) #footbar *,body:has(#tvmode.in) .chrome *{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -4795,7 +4797,7 @@ document.addEventListener("pointerup",e=>{const t=e.target&&e.target.closest?e.t
    press the key. A key that is held lights its box, so the layout can be tried right here. */
 const KB_GROUPS=[["D-Pad",["up","down","left","right"]],["Buttons",["a","b","x","y"]],["Shoulders",["l","r"]],["System",["start","select"]]];
 function kbSection(){
- const box=h("div",{class:"card kbbox dmap"});let fields={},learning=null;
+ const box=h("div",{class:"card kbbox kbmap"});let fields={},learning=null;
  const draw=k=>{S.kb=k;paintInput();fields={};
   const picked=k.layout,names=Object.fromEntries(k.roles.map(r=>[r.id,r.name]));
   const row=id=>{const f=h("button",{type:"button",class:"dm-f"+(picked==="custom"?" custom":""),"data-role":id,title:"Click, then press the key you want. Esc cancels.",onclick:()=>learn(id,f)},keyLabel(k.keys[id]));
@@ -5279,7 +5281,7 @@ tr.hot td:first-child{box-shadow:inset 4px 0 0 var(--accent2)}
    Hundreds of little console sprites wiggling at once (one per game tile), plus the page hidden under TV mode, kept
    the browser busy every frame: with a big library a frame took ~100 ms and the controller felt slow. Only the
    focused tile and the current row's title move now, and the hidden page underneath stands still. */
-html.tm-on .chrome *,html.tm-on #main *{animation-play-state:paused!important}
+html.tm-on .chrome *,html.tm-on #main *,html.tm-on #main *::before,html.tm-on #main *::after,html.tm-on #footbar *,html.tm-on #footbar *::after{animation-play-state:paused!important}
 #tvmode .tm-rows .px,#tvmode .tm-rows .px *{animation:none}
 #tvmode .tm-tile:focus .px,#tvmode .tm-row.cur .tm-rt .px{animation:revert-layer}
 #padfocus{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:300;max-width:min(92vw,640px);padding:10px 16px;border-radius:12px;
@@ -5439,12 +5441,16 @@ async function enterTvMode(opts){opts=opts||{};if(typeof OVERLAY!=="undefined"&&
  tvFullscreen(true);
  if(intro)await tvIntro();
  if(TVM.session!==my||!TVM.on)return;
- TVM.root.classList.add("in");
+ TVM.root.classList.add("in");tvPauseBehind(true);
  await data;if(TVM.session!==my||!TVM.on)return;
  tvRender();
  const back=TVM.returnTo;TVM.returnTo=null;if(back)tvRestore(back);else tvFocusAt(0,0,"init");
  tvStartLoops(my)}
-function exitTvMode(opts){opts=opts||{};if(!TVM.on)return;
+/* the page behind TV mode stops animating while TV mode covers it (the CSS rule does the same for anything drawn later) */
+function tvPauseBehind(on){
+ if(on){TVM.paused=document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target;return t&&t.closest&&t.closest("#main,#footbar,.chrome")&&a.playState==="running"});TVM.paused.forEach(a=>{try{a.pause()}catch(e){}})}
+ else{(TVM.paused||[]).forEach(a=>{try{a.play()}catch(e){}});TVM.paused=null}}
+function exitTvMode(opts){opts=opts||{};if(!TVM.on)return;tvPauseBehind(false);
  TVM.on=S.tvOn=false;TVM.session++;
  if(TVM.intro)TVM.intro.end();
  cancelAnimationFrame(TVM.raf);TVM.timers.forEach(clearInterval);TVM.timers=[];clearTimeout(TVM.heroT);
