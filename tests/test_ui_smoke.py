@@ -88,6 +88,19 @@ class UiSmokeTests(unittest.TestCase):
                 self.assertGreater(page.evaluate('document.querySelector("#main").children.length'), 0, f"{name} drew nothing")
                 self.assertLess(page.evaluate('document.querySelectorAll("#main > h2").length'), 2, f"{name} drew twice")
             self.assertIn("No pad", page.inner_text("#inpill"))
+            # December 2026 pieces: every Preferences tab, every Storage view, the side nav, the bell, the profile menu
+            page.evaluate('nav("preferences")'); page.wait_for_selector(".ptab")
+            for t in page.eval_on_selector_all(".ptab", "els => els.map(e => e.dataset.t)"):
+                page.click(f'.ptab[data-t="{t}"]'); page.wait_for_timeout(150)
+            page.evaluate('nav("storage")'); page.wait_for_selector(".stab")
+            for i in range(page.locator(".stab").count()):
+                page.locator(".stab").nth(i).click(); page.wait_for_timeout(150)
+            page.evaluate("sideNav(true)"); page.wait_for_selector("#sidenav.open"); page.evaluate("sideNav(false)")
+            self.assertIn("TV mode", page.inner_text("#footbar"))
+            self.assertIn("Not online", page.inner_text("#footbar"))
+            page.evaluate('nav("display")'); page.wait_for_selector(".tbench", state="attached")
+            page.evaluate('nav("controllers")'); page.wait_for_selector(".plist")
+            self.assertIn("Keyboard & mouse", page.inner_text(".plist"))
             page.evaluate('nav("profile")')
             page.wait_for_timeout(700)
             self.assertGreaterEqual(page.evaluate('document.querySelectorAll("#main .bgpick button").length'), 9, "the Account page lacks the background picker")
@@ -248,6 +261,7 @@ class UiSmokeTests(unittest.TestCase):
             page.evaluate('nav("settings")')
             page.wait_for_selector("text=Problem reports")
             page.evaluate('nav("preferences")')
+            page.click('.ptab[data-t="overlay"]')                     # Preferences are in tabs now
             page.wait_for_selector("text=In-game overlay")
             self.assertIn("touch grass", page.evaluate('prescription().textContent').lower())
             # the doctor's uninstall dialog asks about the folders he made, and Esc is "Never mind"

@@ -33,6 +33,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from server.systools import system_tool
 
 POINTER_NAME = "data-location.txt"
 LOGS_POINTER_NAME = "logs-location.txt"
@@ -509,7 +510,7 @@ def _running_programs() -> list[tuple[int, str]]:
         pass
     if sys.platform == "win32":
         try:
-            out = subprocess.run(["powershell", "-NoProfile", "-Command",
+            out = subprocess.run([system_tool("powershell"), "-NoProfile", "-Command",
                                   "Get-CimInstance Win32_Process | ForEach-Object { \"$($_.ProcessId)`t$($_.ExecutablePath)\" }"],
                                  capture_output=True, text=True, timeout=30, creationflags=_NO_WINDOW)
             rows = []
@@ -678,7 +679,7 @@ def _pick_windows(kind: str, title: str, initial: str, exe_only: bool, runner) -
         env = clean_env(env)
     except ImportError:
         pass
-    done = runner(["powershell", "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
+    done = runner([system_tool("powershell"), "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
                    "-Command", _PICK_PS1], capture_output=True, timeout=1800, env=env, creationflags=_NO_WINDOW)
     text = done.stdout.decode("utf-8", "replace") if isinstance(done.stdout, bytes) else (done.stdout or "")
     if done.returncode == 0 and "PICKED:" in text:

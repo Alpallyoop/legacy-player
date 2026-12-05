@@ -32,14 +32,17 @@ class PadTests(unittest.TestCase):
                     {"12": {"t": "h", "i": 9, "d": 0}, "13": {"t": "h", "i": 9, "d": 0}}):
             with self.assertRaises(ValueError):
                 pads.validate_profile("x", {"bindings": bad})
-        self.assertEqual([], [l for l in pads.retroarch_pad_config(p, 1)[0] if "up" in l])      # never written as a button
+        lines = pads.retroarch_pad_config(p, 1)[0]                   # a mapped DirectInput pad: its hat is RetroArch's hat 0
+        self.assertIn('input_player1_up_btn = "h0up"', lines)
+        self.assertIn('input_player1_up_axis = "nul"', lines)              # the stick can no longer press the d-pad
+        self.assertIn('input_player1_down_btn = "h0down"', lines)
 
-    def test_retroarch_config_only_for_standard_pads(self):
+    def test_retroarch_config_for_standard_or_mapped_pads(self):
         std = pads.validate_profile("p", {"standard": True, "bindings": {"0": {"t": "b", "i": 1}}})
         lines, _ = pads.retroarch_pad_config(std, 1)
         # slot 0 rebound to the east button: RetroArch's xinput driver numbers B as button 1
         self.assertIn('input_player1_b_btn = "1"', lines)
-        self.assertFalse(any(l.startswith('input_player1_a_btn') for l in lines))  # its button now belongs to control 0
+        self.assertIn('input_player1_a_btn = "nul"', lines)              # its button now belongs to control 0
         other = pads.validate_profile("q", {"standard": False, "bindings": {}})
         self.assertEqual(pads.retroarch_pad_config(other, 1)[0], [])
 
@@ -51,9 +54,22 @@ class PadTests(unittest.TestCase):
                 "up": "h0up", "down": "h0down", "left": "h0left", "right": "h0right"}
         for role, value in want.items():
             self.assertEqual(f'"{value}"', got[f"input_player2_{role}_btn"], role)
-        self.assertNotIn("input_player2_l2_btn", got)                 # triggers are axes: left to RetroArch
+        self.assertEqual('"nul"', got["input_player2_l2_btn"])          # triggers are analog axes 4 and 5
+        self.assertEqual('"+4"', got["input_player2_l2_axis"])
+        self.assertEqual('"+5"', got["input_player2_r2_axis"])
+        self.assertEqual('"nul"', got["input_player2_up_axis"])
+        self.assertEqual('"-1"', got["input_player2_l_y_plus_axis"])
+        self.assertEqual('"0"', got["input_player2_analog_dpad_mode"])  # no console given: the stick stays a stick
         self.assertEqual('"1"', got["input_player2_joypad_index"])    # no stored index: the player's position
         self.assertEqual([], notes)
+
+    def test_stick_moves_the_dpad_only_where_the_console_has_no_stick(self):
+        std = pads.validate_profile("x", {"standard": True})
+        got = lambda c, m="auto": dict(l.split(" = ") for l in pads.retroarch_pad_config(std, 1, c, m)[0])["input_player1_analog_dpad_mode"]
+        self.assertEqual('"1"', got("snes"))
+        self.assertEqual('"0"', got("n64"))
+        self.assertEqual('"0"', got("snes", "never"))
+        self.assertEqual('"1"', got("psx", "always"))
 
     def test_assigned_pad_index_is_used_for_the_device(self):
         profile = pads.validate_profile("x", {"standard": True, "index": 3})

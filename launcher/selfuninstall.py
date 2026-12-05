@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from . import datadir
+from server.systools import system_tool
 
 KEEPABLE = ("saves", "save_backups")
 
@@ -357,7 +358,8 @@ def cleanup_lines(exe: Path | None, others: list, purge: Path | None, extras=())
 
     def gone(p: Path) -> str:
         return f'rmdir /s /q "{q(p)}" >nul 2>&1' if Path(p).is_dir() else f'del /f /q "{q(p)}" >nul 2>&1'
-    lines = ["@echo off", "set n=0", ":again", "ping -n 3 127.0.0.1 >nul", "set /a n+=1"]
+    # ping by its full path: a bare "ping" is looked for in the current folder first (audit 2026-12-05)
+    lines = ["@echo off", "set n=0", ":again", '"%SystemRoot%\\System32\\PING.EXE" -n 3 127.0.0.1 >nul', "set /a n+=1"]
     if exe:
         lines.append(f'del /f /q "{q(exe)}" >nul 2>&1')
         lines += [gone(Path(x)) for x in extras]
@@ -382,7 +384,7 @@ def _spawn_cleanup(exe: Path | None, others: list, purge: Path | None, extras=()
             with os.fdopen(fd, "w") as f:
                 f.write("\r\n".join(lines) + "\r\n")
             flags = _hidden_flags()
-            subprocess.Popen(["cmd", "/c", bat], creationflags=flags, close_fds=True,
+            subprocess.Popen([system_tool("cmd"), "/c", bat], creationflags=flags, close_fds=True,
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         else:
             quoted = " ".join("'" + str(p).replace("'", "'\\''") + "'" for p in paths)

@@ -28,6 +28,7 @@ from .childenv import clean_env
 from .installer import GITHUB_HOSTS, InstallError, _open, extract_zip_safe, latest_release
 from .version import REPO, VERSION
 from . import version as _version
+from server.systools import system_tool, which_absolute
 
 # The packaged app is a few dozen MB; anything far larger is not a Legacy Player release and is refused while downloading.
 MAX_UPDATE_BYTES = 1024 * 1024 * 1024
@@ -96,7 +97,7 @@ def mode() -> str:
     """'exe' for the Windows app, 'git' for a checkout with git available, '' when this copy cannot update itself."""
     if getattr(sys, "frozen", False):
         return "exe"
-    if (ROOT / ".git").exists() and shutil.which("git"):
+    if (ROOT / ".git").exists() and which_absolute("git"):
         return "git"
     return ""
 
@@ -111,7 +112,7 @@ def version_on_disk() -> str:
 
 
 def _git(*args: str, timeout: float = 60) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, timeout=timeout,
+    return subprocess.run([which_absolute("git") or "git", "-C", str(ROOT), *args], capture_output=True, text=True, timeout=timeout,
                           creationflags=_NO_WINDOW)
 
 
@@ -397,7 +398,7 @@ class SelfUpdate:
             script.write_text(APPLY_PS1, encoding="utf-8")
             exe = self.staged.get("exe") or str(Path(self.staged["dest"]) / "LegacyPlayer.exe")
             installed = installer_folder()
-            return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", str(script),
+            return [system_tool("powershell"), "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", str(script),
                     "-WaitPid", pid, "-Stage", self.staged["stage"], "-Dest", self.staged["dest"], "-Exe", exe,
                     "-Tag", self.staged["version"], "-Log", str(self.logs_dir / "apply.log"), "-Result", str(self.result_file()),
                     # without both, apply.ps1 refuses to copy anything

@@ -56,11 +56,13 @@ on `127.0.0.1` only, and `admin_meet_status` (the app's "How friends reach me") 
 ```
 python -m server.report_receiver --dir reports --port 8790 --token <secret>
 ```
-Put it behind https (a reverse proxy such as Caddy), then set `REPORT_URL` in `launcher/version.py`.
+Put it behind https (a reverse proxy such as Caddy), then set `REPORT_URL` in `launcher/version.py`. Behind a proxy add
+`--trusted-proxy`: each sending address may then send 10 reports a minute and try 10 wrong admin tokens in ten minutes,
+counted per the address the proxy saw (without it every request looks like the proxy's own address).
 Read what arrived: `python tools/read_reports.py reports`, or open the admin console.
 
 ### The admin console
-Start the receiver with `--admin-token <another secret>` (or `LP_ADMIN_TOKEN`), open `https://<your address>/admin` in a
+Start the receiver with `--admin-token <another secret of at least 16 characters>` (or `LP_ADMIN_TOKEN`), open `https://<your address>/admin` in a
 browser and paste the admin token into the form there (it is not put in the address, so it does not end up in browser
 history or proxy logs). It lists everything that came in: crashes and failures
 the app caught, and the reports players write themselves from Home > "See an issue or a problem?" (those carry a
