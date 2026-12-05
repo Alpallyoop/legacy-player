@@ -26,6 +26,12 @@ def key_for(peer: str | None) -> str | None:
         ip = ipaddress.ip_address(peer)
     except ValueError:
         return None
+    # An IPv4 address seen through a dual-stack socket or a proxy as ::ffff:a.b.c.d is that IPv4 address. Counted as IPv6
+    # it fell into ::ffff:0:0/56 together with every other IPv4 address, so one stranger's wrong guesses locked the
+    # whole IPv4 internet out of invite codes and the access key. (Audit 2026-12-05.)
+    mapped = getattr(ip, "ipv4_mapped", None)
+    if mapped is not None:
+        ip = mapped
     if ip.is_loopback:
         return None
     if isinstance(ip, ipaddress.IPv6Address):

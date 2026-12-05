@@ -36,13 +36,22 @@ WAKE_WAIT_SECONDS = 10.0                  # a second launch waits this long for 
 WINDOW_TITLE_MARK = winplace.APP_TITLE_MARK      # finds the app window by its title (see winplace.is_app_title; never the overlay)
 
 
+SESSION_PREFIX = "/w/"
+MAX_SESSIONS = 32                          # open windows (and reloads of them) at most; the oldest is forgotten first
+
+
 class Launch:
-    """Who may open the page. Each window gets a one-time secret in its address; the page then lives on a cookie
-    only that window holds. A program that merely finds the port can no longer fetch the page (and its API token)."""
+    """Who may open the page. Each window gets a one-time secret in its address; the page then lives at its own random
+    address (/w/<id>/) on a cookie only that window holds, scoped to that address.
+
+    Cookies are not kept apart by port: every other web service on 127.0.0.1 that the browser visits is sent this
+    server's cookies too, and could replay one here to read the page and its API token. Scoped to /w/<id>/ the cookie
+    only goes with a request for that exact, unguessable address, so another port never sees it. (Audit 2026-12-05;
+    open item 4 of the 2026-11-06 audit.) A program that merely finds the port can not fetch the page either."""
 
     def __init__(self) -> None:
         self.secrets: set[str] = set()
-        self.sessions: set[str] = set()
+        self.sessions: dict[str, str] = {}           # page id (in the address) -> cookie value
         self.wake_secret = secrets.token_urlsafe(24)
         self.on_wake = None
         self._lock = threading.Lock()
@@ -53,18 +62,22 @@ class Launch:
             self.secrets = set(list(self.secrets)[-7:]) | {value}     # a few open windows at most
         return value
 
-    def redeem(self, value: str) -> str | None:
+    def redeem(self, value: str) -> tuple[str, str] | None:
+        """(page id, cookie value) for a one-time secret, or None (unknown or already used)."""
         with self._lock:
             if value in self.secrets:
                 self.secrets.discard(value)
-                session = secrets.token_urlsafe(18)
-                self.sessions.add(session)
-                return session
+                page, session = secrets.token_urlsafe(18), secrets.token_urlsafe(18)
+                self.sessions[page] = session
+                while len(self.sessions) > MAX_SESSIONS:
+                    self.sessions.pop(next(iter(self.sessions)))
+                return page, session
         return None
 
-    def valid_session(self, value: str) -> bool:
+    def valid_session(self, page: str, value: str) -> bool:
         with self._lock:
-            return value in self.sessions
+            expected = self.sessions.get(page)
+        return expected is not None and _same(value, expected)
 
 
 class InFlight:
@@ -147,26 +160,31 @@ def make_handler(app: LauncherApp, token: str, port_getter, launch: Launch | Non
                 return self._json(403, {"error": "bad host"})
             from urllib.parse import parse_qs, urlparse
             parsed = urlparse(self.path)
-            if parsed.path in {"/", "/index.html"}:
+            page_id = parsed.path[len(SESSION_PREFIX):-1] if (
+                launch is not None and parsed.path.startswith(SESSION_PREFIX) and parsed.path.endswith("/")) else None
+            if parsed.path in {"/", "/index.html"} or page_id:
                 if launch is not None:
                     cookie_name = f"lp_{port_getter()}"
-                    jar = {}
+                    mine = []                         # every value under this name (an older Path=/ cookie may be sent too)
                     for part in (self.headers.get("Cookie") or "").split(";"):
                         if "=" in part:
                             k, v = part.strip().split("=", 1)
-                            jar[k] = v
-                    given = parse_qs(parsed.query).get("k", [""])[0]
+                            if k == cookie_name:
+                                mine.append(v)
+                    given = parse_qs(parsed.query).get("k", [""])[0] if not page_id else ""
                     if given:
-                        session = launch.redeem(given)
-                        if session is None:
+                        found = launch.redeem(given)
+                        if found is None:
                             return self._json(403, {"error": "That link was already used. Open Legacy Player from its window or tray icon."})
-                        self.send_response(302)      # set the cookie, then drop the secret from the address
-                        self.send_header("Set-Cookie", f"{cookie_name}={session}; Path=/; HttpOnly; SameSite=Strict")
-                        self.send_header("Location", "/#overlay" if "overlay" in parse_qs(parsed.query) else "/")
+                        page_id, session = found
+                        where = f"{SESSION_PREFIX}{page_id}/"
+                        self.send_response(302)      # set the cookie (for this window's own address only), then drop the secret
+                        self.send_header("Set-Cookie", f"{cookie_name}={session}; Path={where}; HttpOnly; SameSite=Strict")
+                        self.send_header("Location", where + ("#overlay" if "overlay" in parse_qs(parsed.query) else ""))
                         self.send_header("Content-Length", "0")
                         self.end_headers()
                         return
-                    if not launch.valid_session(jar.get(cookie_name, "")):
+                    if not page_id or not any(launch.valid_session(page_id, v) for v in mine[:8]):
                         return self._json(403, {"error": "Open Legacy Player from its own window or its tray icon."})
                 page = UI_FILE.read_text(encoding="utf-8").replace("__LP_TOKEN__", token)
                 return self._send(200, page.encode(), "text/html; charset=utf-8")

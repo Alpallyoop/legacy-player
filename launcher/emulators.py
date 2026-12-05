@@ -9,6 +9,7 @@ import signal
 import subprocess
 import sys
 from pathlib import Path
+from server.systools import system_tool, which_absolute
 
 # name, executable candidates, argument template. Defaults are the common documented
 # command lines; they are marked unverified until proven on the user's machine.
@@ -96,7 +97,7 @@ def find_emulators(search_roots: list[Path], configured: dict[str, str]) -> dict
                 break
     for eid in wanted:
         for exe in EMULATORS[eid]["exes"]:
-            found = shutil.which(exe)
+            found = which_absolute(exe)
             if found:
                 result[eid].update(path=found, source="found automatically")
                 break
@@ -148,7 +149,7 @@ def close_pid(pid: int, grace: float = 8.0) -> None:
     import time
     try:
         if sys.platform == "win32":
-            subprocess.run(["taskkill", "/PID", str(pid)], capture_output=True, timeout=10, creationflags=_NOWIN)   # no /F: polite
+            subprocess.run([system_tool("taskkill"), "/PID", str(pid)], capture_output=True, timeout=10, creationflags=_NOWIN)   # no /F: polite
         else:
             os.kill(pid, signal.SIGTERM)
     except (OSError, subprocess.SubprocessError):
@@ -185,7 +186,7 @@ def _zombie(pid: int) -> bool:
 def _alive(pid: int) -> bool:
     try:
         if sys.platform == "win32":
-            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, timeout=10, creationflags=_NOWIN).stdout
+            out = subprocess.run([system_tool("tasklist"), "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, timeout=10, creationflags=_NOWIN).stdout
             return str(pid) in out
         if _reap(pid):
             return False
@@ -200,7 +201,7 @@ def stop_pid(pid: int, wait: float = 2.0) -> None:
     import time
     try:
         if sys.platform == "win32":
-            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, timeout=10, creationflags=_NOWIN)
+            subprocess.run([system_tool("taskkill"), "/PID", str(pid), "/T", "/F"], capture_output=True, timeout=10, creationflags=_NOWIN)
             return
         os.kill(pid, signal.SIGKILL)
     except (OSError, subprocess.SubprocessError):

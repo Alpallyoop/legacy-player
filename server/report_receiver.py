@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import hmac
+import ipaddress
 import json
 import os
 import re
@@ -32,7 +33,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
-from server.http_guard import BoundedHTTPServer
+from server.http_guard import AddressWindow, BoundedHTTPServer
 
 MAX_BODY = 64 * 1024
 PER_MINUTE = 120
@@ -41,6 +42,13 @@ MAX_PROBLEMS_PER_DAY = 500                 # different problems in one day
 MAX_TOTAL_BYTES = 512 * 1024 * 1024        # all reports together
 SCHEMA = "legacy_player.report.v1"
 STRING_LIMIT = 6000
+# Per sending address (an IPv6 /56 counts as one), kept only in memory: one sender can not use up the whole minute's
+# budget above, and wrong admin tokens can not be tried without end. (Audit 2026-12-05.)
+REPORTS_PER_ADDRESS_PER_MINUTE = 10
+ADMIN_FAILURES_PER_10_MIN = 10
+MIN_ADMIN_TOKEN = 16
+ADMIN_CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self'; "
+             "form-action 'none'; frame-ancestors 'none'; base-uri 'none'")
 
 
 def clean(value, depth: int = 0):
@@ -238,7 +246,21 @@ async function load(){if(!TOKEN)return askKey();try{const d=await api("/admin/li
 </script></body></html>"""
 
 
-def make_handler(store: Store, token: str | None, admin_token: str | None = None):
+def _private_peer(peer: str) -> bool:
+    """A reverse proxy on this computer, or in the same container network (the compose file's Caddy)."""
+    try:
+        ip = ipaddress.ip_address(peer)
+    except ValueError:
+        return False
+    ip = getattr(ip, "ipv4_mapped", None) or ip
+    return ip.is_loopback or ip.is_private
+
+
+def make_handler(store: Store, token: str | None, admin_token: str | None = None, trusted_proxy: bool = False,
+                 report_limit: AddressWindow | None = None, admin_limit: AddressWindow | None = None):
+    report_limit = report_limit if report_limit is not None else AddressWindow(REPORTS_PER_ADDRESS_PER_MINUTE, 60.0)
+    admin_limit = admin_limit if admin_limit is not None else AddressWindow(ADMIN_FAILURES_PER_10_MIN, 600.0)
+
     class Handler(BaseHTTPRequestHandler):
         server_version = "LegacyPlayerReports"
         timeout = 10                                 # a sender that stalls does not hold a thread open
@@ -252,15 +274,40 @@ def make_handler(store: Store, token: str | None, admin_token: str | None = None
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("X-Frame-Options", "DENY")
+            if content_type.startswith("text/html"):
+                self.send_header("Content-Security-Policy", ADMIN_CSP)
             self.end_headers()
             self.wfile.write(body)
 
+        def _limit_key(self) -> str:
+            """The address the limits count. Behind a reverse proxy every request comes from the proxy, so with
+            --trusted-proxy the LAST X-Forwarded-For hop (the one the proxy itself saw) is used when the request came from
+            loopback or a private address (the proxy's); from anywhere else the header is ignored."""
+            peer = self.client_address[0]
+            if trusted_proxy and _private_peer(peer):
+                last = (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip()
+                try:
+                    return str(ipaddress.ip_address(last))
+                except ValueError:
+                    pass
+            return peer
+
         def _admin_ok(self) -> bool:
-            """Only the X-Admin-Token header: a ?token= in the address would be kept in browser history and proxy logs."""
+            """Only the X-Admin-Token header: a ?token= in the address would be kept in browser history and proxy logs.
+            Wrong tokens are counted per address; past the limit even the right one waits (no endless guessing)."""
             if not admin_token:
                 return False
+            key = self._limit_key()
+            if admin_limit.blocked(key):
+                return False
             given = self.headers.get("X-Admin-Token") or ""
-            return hmac.compare_digest(given.encode("utf-8", "replace"), admin_token.encode("utf-8"))
+            if hmac.compare_digest(given.encode("utf-8", "replace"), admin_token.encode("utf-8")):
+                return True
+            admin_limit.allow(key)                   # counts this wrong try
+            return False
 
         def do_GET(self) -> None:
             from urllib.parse import parse_qs, urlsplit
@@ -299,6 +346,8 @@ def make_handler(store: Store, token: str | None, admin_token: str | None = None
                 length = -1
             if not 0 < length <= MAX_BODY:
                 return self._answer(413)
+            if not report_limit.allow(self._limit_key()):
+                return self._answer(429)
             try:
                 report = json.loads(self.rfile.read(length))
             except (ValueError, RecursionError):
@@ -325,8 +374,15 @@ def main() -> None:
     parser.add_argument("--token", default=os.environ.get("LP_REPORT_TOKEN") or None)
     parser.add_argument("--admin-token", default=os.environ.get("LP_ADMIN_TOKEN") or None,
                         help="turns on the admin console at /admin (the page asks for this token; without it the console is off)")
+    parser.add_argument("--trusted-proxy", action="store_true",
+                        help="a reverse proxy on this computer or a private network passes requests on: count limits per "
+                             "the last X-Forwarded-For address it adds")
     args = parser.parse_args()
-    httpd = ReceiverHTTPServer((args.host, args.port), make_handler(Store(Path(args.dir)), args.token, args.admin_token))
+    if args.admin_token is not None and len(args.admin_token) < MIN_ADMIN_TOKEN:
+        parser.error(f"--admin-token (LP_ADMIN_TOKEN) must be at least {MIN_ADMIN_TOKEN} characters: the console can be "
+                     "reached from the internet")
+    httpd = ReceiverHTTPServer((args.host, args.port), make_handler(Store(Path(args.dir)), args.token, args.admin_token,
+                                                                    trusted_proxy=args.trusted_proxy))
     print(f"Receiving reports on http://{args.host}:{args.port}/ into {args.dir}  (put HTTPS in front of it)", flush=True)
     if args.admin_token:
         print(f"Admin console: http://{args.host}:{args.port}/admin  (paste the --admin-token when it asks)", flush=True)

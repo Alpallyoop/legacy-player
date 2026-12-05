@@ -680,9 +680,13 @@ class LaunchSecretTests(unittest.TestCase):
         status, headers, _ = self.req("GET", "/?k=" + secret)
         self.assertEqual(302, status)
         cookie = headers["Set-Cookie"].split(";")[0]
-        self.assertEqual(200, self.req("GET", "/", {"Cookie": cookie})[0])      # the window keeps working on reload
+        where = headers["Location"]                                           # the window's own address (audit 2026-12-05)
+        self.assertTrue(where.startswith("/w/") and where.endswith("/"))
+        self.assertIn(f"Path={where};", headers["Set-Cookie"])                 # the cookie goes with that address only
+        self.assertEqual(200, self.req("GET", where, {"Cookie": cookie})[0])   # the window keeps working on reload
+        self.assertEqual(403, self.req("GET", "/", {"Cookie": cookie})[0])     # not at another address
         self.assertEqual(403, self.req("GET", "/?k=" + secret)[0])              # the secret is single-use
-        self.assertEqual(403, self.req("GET", "/", {"Cookie": "lp_%d=forged" % self.port})[0])
+        self.assertEqual(403, self.req("GET", where, {"Cookie": "lp_%d=forged" % self.port})[0])
 
     def test_second_launch_wakes_the_first(self):
         import threading

@@ -106,6 +106,15 @@ class AddressWindow:
         self._seen: dict[str, list[float]] = {}
         self._lock = threading.Lock()
 
+    def blocked(self, peer: str | None) -> bool:
+        """True when this address has used up its window (nothing is counted by asking)."""
+        key = key_for(peer)
+        if key is None:
+            return False
+        now = self.clock()
+        with self._lock:
+            return sum(1 for t in self._seen.get(key, []) if now - t < self.window) >= self.limit
+
     def allow(self, peer: str | None) -> bool:
         key = key_for(peer)
         if key is None:

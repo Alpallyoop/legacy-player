@@ -14,6 +14,9 @@ CODE_LENGTH = 10  # 50 bits of entropy, shown as XXXXX-XXXXX
 MAX_TTL_SECONDS = 24 * 3600
 DEFAULT_TTL_SECONDS = 15 * 60
 GLOBAL_FAILURES_PER_MINUTE = 2000   # wrong invite guesses server-wide per window (see InviteBook)
+# Live codes one room may hold at once. Without a cap a host could ask for codes in a loop (each lives up to a day) and
+# fill the server's memory and its saved state; rooms themselves are capped, so this caps every code. (Audit 2026-12-05.)
+MAX_INVITES_PER_SESSION = 32
 
 
 class InviteError(RuntimeError):
@@ -72,6 +75,11 @@ class InviteBook:
             raise InviteError(f"ttl_seconds must be between 1 and {MAX_TTL_SECONDS}")
         if isinstance(max_uses, bool) or not isinstance(max_uses, int) or not 1 <= max_uses <= 16:
             raise InviteError("max_uses must be an integer from 1 to 16")
+        if sum(1 for r in self._records.values() if r["session_id"] == session_id) >= MAX_INVITES_PER_SESSION:
+            self.prune()
+            if sum(1 for r in self._records.values() if r["session_id"] == session_id) >= MAX_INVITES_PER_SESSION:
+                raise InviteError(f"this room already has {MAX_INVITES_PER_SESSION} invite codes that still work; "
+                                  "cancel them (revoke) or wait for some to run out")
         raw = "".join(secrets.choice(ALPHABET) for _ in range(CODE_LENGTH))
         record = {
             "session_id": session_id,

@@ -25,6 +25,23 @@ never released), with everything since. The merge is described in `docs/audits/M
 
 ### Security
 
+- **Security audit of 5 December 2026** (`docs/audits/AUDIT_2026-12-05.md`):
+  - **The problem-report receiver** limits wrong admin tokens (10 per address in ten minutes; then even the right one
+    waits) and reports (10 per address a minute, so one sender can not use up everyone's budget), refuses an admin
+    token shorter than 16 characters, sends protective headers with its console, and has `--trusted-proxy` (the
+    compose file uses it) so limits count the address Caddy saw rather than Caddy's own.
+  - **Windows' own programs are started by their full path** (PowerShell, netsh, taskkill, tasklist, cmd, clip,
+    explorer, icacls, ping), and programs found on PATH (Tailscale, winget, emulators, the browser, git) never from the
+    current folder. Windows looks there first, so a planted `powershell.exe` in the folder Legacy Player was started
+    from would have run, also as the update helper.
+  - **The page's session cookie is scoped to the window's own random address** (`/w/<id>/`). Cookies are not kept
+    apart by port, so another web service on this computer that the browser visited was sent it (open item of the
+    6 November audit).
+  - **Servers:** a room holds at most 32 invite codes that still work (a host asking for codes in a loop could fill the
+    server's memory); an IPv4 address seen as `::ffff:a.b.c.d` is counted as itself, not with every other IPv4 address;
+    the admin token, access key and meeting-point secret are owner-only on Windows too.
+  - `tools/read_reports.py` no longer prints control characters from a stranger's report to the terminal.
+
 - **Security audit and stress test of 6 November 2026** (`docs/audits/AUDIT_2026-11-06.md`; about 110,000 hostile
   requests and calls against the launcher, three kinds of server and the friends service, all on this computer):
   - **A match tunnel let in a guest nobody had given a key to.** An unknown guest was answered with an all-zero stand-in

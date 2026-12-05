@@ -173,6 +173,7 @@ class _TvApp(unittest.TestCase):
         first = cls.context.new_page()
         first.goto(found.group(0))            # the one-time link sets the session cookie for this browser context
         first.wait_for_selector("#nav button", state="attached")
+        cls.home = first.url.split("#", 1)[0]  # the window's own address (/w/<id>/), where its cookie is sent
         first.evaluate("async () => { await api('settings', {key: 'setup_done', value: true}); }")
         cls.configure(first)
         first.close()
@@ -200,7 +201,7 @@ class _TvApp(unittest.TestCase):
             page.add_init_script(FAKE_PAD)
         if before:
             before(page)
-        page.goto(f"http://127.0.0.1:{self.port}/")
+        page.goto(self.home)
         page.wait_for_selector("#nav button", state="attached")
         page.evaluate("async ([p, i]) => { await api('settings', {key: 'start_page', value: p}); await api('settings', {key: 'tv_intro', value: i}); }", [start_page, intro])
         page.reload()

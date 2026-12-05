@@ -148,25 +148,9 @@ def extract_zip_member(archive: Path, member: str, dest_file: Path) -> None:
 
 
 def _which_absolute(name: str) -> str | None:
-    """`name` on PATH as an absolute path, never from the current folder. On Windows shutil.which puts the current
-    folder first (and a '.' or relative PATH entry means the same), so a 7z.exe or tar.exe planted in whatever folder
-    the app was started from would run; each absolute PATH folder is asked on its own instead, and only an answer that
-    really lies in that folder counts."""
-    try:
-        here = os.path.normcase(os.path.abspath(os.getcwd()))
-    except OSError:
-        here = ""
-    for folder in (os.environ.get("PATH") or "").split(os.pathsep):
-        folder = folder.strip().strip('"')
-        if not folder or not os.path.isabs(folder):
-            continue
-        norm = os.path.normcase(os.path.abspath(folder))
-        if norm == here:
-            continue
-        found = shutil.which(name, path=folder)
-        if found and os.path.isabs(found) and os.path.normcase(os.path.dirname(os.path.abspath(found))) == norm:
-            return os.path.abspath(found)
-    return None
+    """`name` on PATH as an absolute path, never from the current folder (server/systools.py, which_absolute)."""
+    from server.systools import which_absolute
+    return which_absolute(name)
 
 
 def _known_7z_paths() -> list[str]:

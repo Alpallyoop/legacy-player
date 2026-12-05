@@ -20,7 +20,8 @@ services:
     profiles: ["reports"]
     build: { context: .., dockerfile: deploy/Dockerfile }
     restart: unless-stopped
-    command: ["python", "-m", "server.report_receiver", "--dir", "/data/reports", "--host", "0.0.0.0", "--port", "8790"]
+    # --trusted-proxy: requests arrive from Caddy (a private address); per-address limits count the address Caddy saw
+    command: ["python", "-m", "server.report_receiver", "--dir", "/data/reports", "--host", "0.0.0.0", "--port", "8790", "--trusted-proxy"]
     environment:
       LP_REPORT_TOKEN: ${REPORT_TOKEN:-}
       LP_ADMIN_TOKEN: ${ADMIN_TOKEN:-}       # opens the admin console at /admin (paste it into the form there); empty: no console
