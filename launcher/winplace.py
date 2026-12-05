@@ -106,9 +106,10 @@ def list_monitors() -> list[dict]:
             info = MONITORINFOEXW()
             info.cbSize = ctypes.sizeof(MONITORINFOEXW)
             if ctypes.windll.user32.GetMonitorInfoW(hmon, ctypes.byref(info)):
-                r = info.rcMonitor
+                r, wk = info.rcMonitor, info.rcWork
                 found.append({"name": info.szDevice, "x": r.left, "y": r.top, "w": r.right - r.left, "h": r.bottom - r.top,
-                              "primary": bool(info.dwFlags & 1)})
+                              "primary": bool(info.dwFlags & 1),
+                              "work": {"x": wk.left, "y": wk.top, "w": wk.right - wk.left, "h": wk.bottom - wk.top}})
             return 1
         ctypes.windll.user32.EnumDisplayMonitors(None, None, proc_t(cb), 0)
         found.sort(key=lambda m: (not m["primary"], m["x"], m["y"]))
@@ -374,6 +375,65 @@ def _make_overlay_like(hwnd) -> None:
         ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 33, ctypes.byref(pref), ctypes.sizeof(pref))
     except Exception:
         pass
+
+
+def app_start_rect(monitors: list[dict], chosen: str = "", cursor: tuple[int, int] | None = None) -> tuple[int, int, int, int] | None:
+    """Where the app window opens: on the monitor chosen for games (Display and video > Screen), else the monitor the
+    mouse is on (the one the player is looking at), else the main one. Its size is 80% of that monitor's work area
+    (the screen minus the taskbar), at least 1100x720 and at most 1680x1050 (never more than the work area), centred.
+    None when no monitor is known (not Windows): the browser's own size is used then."""
+    if not monitors:
+        return None
+    mon = next((m for m in monitors if chosen and str(m.get("index")) == str(chosen)), None)
+    if mon is None and cursor:
+        cx, cy = cursor
+        mon = next((m for m in monitors if m["x"] <= cx < m["x"] + m["w"] and m["y"] <= cy < m["y"] + m["h"]), None)
+    if mon is None:
+        mon = next((m for m in monitors if m.get("primary")), monitors[0])
+    wk = mon.get("work") or {"x": mon["x"], "y": mon["y"], "w": mon["w"], "h": mon["h"]}
+    w = min(wk["w"], max(1100, min(1680, int(wk["w"] * 0.8))))
+    h = min(wk["h"], max(720, min(1050, int(wk["h"] * 0.8))))
+    return (wk["x"] + (wk["w"] - w) // 2, wk["y"] + (wk["h"] - h) // 2, w, h)
+
+
+def cursor_pos() -> tuple[int, int] | None:
+    """The mouse position in screen pixels (Windows), or None."""
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u = _user32()
+        pt = wintypes.POINT()
+        return (pt.x, pt.y) if u.GetCursorPos(ctypes.byref(pt)) else None
+    except Exception:
+        return None
+
+
+def place_titled_async(fragment: str, rect: tuple[int, int, int, int] | None, wait: float = 20.0) -> None:
+    """Wait for the app window and move it to rect=(x, y, w, h) once, as it first appears (never later: after that the
+    player's own moves and sizes win). A maximised or full-screen window is left alone."""
+    if sys.platform != "win32" or not rect:
+        return
+    def run() -> None:
+        deadline = time.time() + wait
+        while time.time() < deadline:
+            try:
+                wins = _titled(fragment)
+            except Exception:
+                wins = []
+            if wins:
+                try:
+                    u = _user32()
+                    hwnd = wins[0]["hwnd"]
+                    if not u.IsZoomed(hwnd):
+                        x, y, w, h = rect
+                        u.SetWindowPos(hwnd, 0, int(x), int(y), int(w), int(h), 0x0004 | 0x0010)   # no z-order change, no activation change
+                except Exception:
+                    pass
+                return
+            time.sleep(0.25)
+    threading.Thread(target=run, daemon=True).start()
 
 
 def pin_titled(fragment: str, mon: dict | None, wait: float = 12.0, margin: int = 24) -> None:

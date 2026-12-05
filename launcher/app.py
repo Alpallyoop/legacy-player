@@ -6,6 +6,7 @@ import base64
 import io
 import json
 import os
+import math
 import re
 import shlex
 import shutil
@@ -735,7 +736,8 @@ class LauncherApp:
         """Write the player's GameCube pad choices into Dolphin before it starts. Returns notes; never stops a launch."""
         if console_id != "gamecube":
             return []
-        if not self.catalog.settings()["dolphin_manage_pads"]:
+        st = self.catalog.settings()
+        if not st["dolphin_manage_pads"] or not st.get("auto_input_setup", True):
             dolphinpads.restore(exe)          # switched off: give the player's own file back
             return []
         if not self._allowed("dolphin_config"):
@@ -875,12 +877,14 @@ class LauncherApp:
         """Extra RetroArch arguments: managed save folders, any custom pad bindings and the display choices (the console's
         own, overridden by what the player picked in the Play options box for this one start)."""
         lines: list[str] = ["netplay_public_announce = \"false\""] if netplay else []  # private rooms stay private
-        for player in range(1, pads.MAX_PLAYERS + 1):
-            key = self.catalog.data["player_pads"].get(str(player))
-            profile = self.catalog.data["pad_profiles"].get(key) if key else None
-            if profile:
-                lines += pads.retroarch_pad_config(profile, player)[0]
-        lines += keyboard.retroarch_lines(self.catalog.data.get("keyboard"))
+        st0 = self.catalog.settings()
+        if st0.get("auto_input_setup", True):            # Preferences > Controllers: set up my controls when a game starts
+            for player in range(1, pads.MAX_PLAYERS + 1):
+                key = self.catalog.data["player_pads"].get(str(player))
+                profile = self.catalog.data["pad_profiles"].get(key) if key else None
+                if profile:
+                    lines += pads.retroarch_pad_config(profile, player, console_id, st0.get("stick_dpad", "auto"))[0]
+            lines += keyboard.retroarch_lines(self.catalog.data.get("keyboard"))
         v = self._video_for(console_id)
         for k, val in (video or {}).items():
             if k in VIDEO_FIELDS and isinstance(val, bool):
@@ -890,6 +894,13 @@ class LauncherApp:
         lines += [f'video_fullscreen = "{str(v["fullscreen"]).lower()}"', f'video_scale_integer = "{str(v["integer"]).lower()}"',
                   f'video_force_aspect = "{str(v["keep_shape"]).lower()}"', f'video_smooth = "{str(v["smooth"]).lower()}"',
                   f'video_vsync = "{str(v["vsync"]).lower()}"']
+        st = self.catalog.settings()
+        vol = max(0, min(100, int(st.get("game_volume", 100))))          # Preferences > Audio
+        if vol == 0:
+            lines += ['audio_mute_enable = "true"']
+        else:
+            lines += ['audio_mute_enable = "false"', f'audio_volume = "{20 * math.log10(vol / 100):.1f}"']
+        lines += [f'pause_nonactive = "{str(bool(st.get("game_mute_unfocused"))).lower()}"']
         m = re.fullmatch(r"(\d{3,5})x(\d{3,5})", str(res or ""))
         if m:                                                   # a fixed full-screen mode; "" keeps the desktop's own
             lines += [f'video_fullscreen_x = "{m.group(1)}"', f'video_fullscreen_y = "{m.group(2)}"', 'video_windowed_fullscreen = "false"']
@@ -3071,7 +3082,34 @@ class LauncherApp:
                 free = shutil.disk_usage(roots[0]).free
         except OSError:
             pass
-        return {"consoles": rows, "total_bytes": sum(r["bytes"] for r in rows), "total_games": sum(r["count"] for r in rows), "free_bytes": free}
+        # by drive: what the library takes on each drive, and how full that drive is; plus the biggest games, to click into
+        drives: dict[str, dict] = {}
+        games = []
+        for g in self.games.values():
+            if g["console"] == "pc":
+                continue
+            anchor = Path(g["path"]).anchor or "/"
+            d = drives.setdefault(anchor, {"drive": anchor, "count": 0, "bytes": 0, "consoles": {}})
+            d["count"] += 1
+            d["bytes"] += g["size"]
+            c = d["consoles"].setdefault(g["console"], {"id": g["console"], "name": BY_ID[g["console"]].name, "count": 0, "bytes": 0})
+            c["count"] += 1
+            c["bytes"] += g["size"]
+            games.append({"id": g["id"], "title": (self._meta(g).get("title") or g["title"]), "console": g["console"],
+                          "console_name": BY_ID[g["console"]].name, "bytes": g["size"], "drive": anchor, "path": g["path"]})
+        import shutil
+        out_drives = []
+        for d in sorted(drives.values(), key=lambda d: -d["bytes"]):
+            try:
+                du = shutil.disk_usage(d["drive"])
+                d.update({"total": du.total, "used": du.used, "free": du.free})
+            except OSError:
+                d.update({"total": None, "used": None, "free": None})
+            d["consoles"] = sorted(d["consoles"].values(), key=lambda c: -c["bytes"])
+            out_drives.append(d)
+        games.sort(key=lambda r: -r["bytes"])
+        return {"consoles": rows, "total_bytes": sum(r["bytes"] for r in rows), "total_games": sum(r["count"] for r in rows), "free_bytes": free,
+                "drives": out_drives, "games": games[:3000]}
 
     def api_home(self, body: dict) -> dict:
         history = self.catalog.data["history"]

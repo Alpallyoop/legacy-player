@@ -49,12 +49,16 @@ QUIET_BROWSER_FLAGS = (
 )
 
 
-def app_window_command(browser: str, url: str, profile_dir: Path, fullscreen: bool = False, platform: str | None = None) -> list[str]:
+def app_window_command(browser: str, url: str, profile_dir: Path, fullscreen: bool = False, platform: str | None = None,
+                       rect: tuple[int, int, int, int] | None = None) -> list[str]:
     """The app-style window. fullscreen (TV mode is the chosen start page; the default is Home): the window opens full screen by itself, because a
     page can only go full screen after a click or key press and a controller press does not count. On Windows the app
     makes its own window full screen instead (launcher/winplace.py, which TV mode can also undo when it is left), so the
     flag is only added elsewhere."""
-    cmd = [browser, f"--app={url}", f"--user-data-dir={profile_dir}", *QUIET_BROWSER_FLAGS, "--window-size=1280,860"]
+    size = f"--window-size={rect[2]},{rect[3]}" if rect else "--window-size=1280,860"
+    cmd = [browser, f"--app={url}", f"--user-data-dir={profile_dir}", *QUIET_BROWSER_FLAGS, size]
+    if rect:
+        cmd.append(f"--window-position={rect[0]},{rect[1]}")
     if fullscreen and (platform or sys.platform) != "win32":
         cmd.append("--start-fullscreen")
     return cmd
@@ -71,8 +75,10 @@ def opens_in_tv_mode(settings: dict) -> bool:
     return page in ("tv", "console")
 
 
-def make_opener(data_dir: Path, fullscreen=None):
-    """fullscreen: optional callable answering whether the window should open full screen (see opens_in_tv_mode)."""
+def make_opener(data_dir: Path, fullscreen=None, monitor=None):
+    """fullscreen: optional callable answering whether the window should open full screen (see opens_in_tv_mode).
+    monitor: optional callable giving the monitor chosen for games (its index as text, "" for automatic); the window
+    opens on that monitor, or on the one the mouse is on, at a size that suits the screen (winplace.app_start_rect)."""
     def opener(url: str) -> None:
         browser = find_app_browser()
         if browser:
@@ -82,9 +88,19 @@ def make_opener(data_dir: Path, fullscreen=None):
                     full = bool(fullscreen()) if fullscreen else False
                 except Exception:          # a settings problem must never stop the window from opening
                     full = False
-                subprocess.Popen(app_window_command(browser, url, Path(data_dir) / "window_profile", fullscreen=full),
+                rect = None
+                if not full:
+                    try:
+                        from . import winplace
+                        rect = winplace.app_start_rect(winplace.list_monitors(), str(monitor() if monitor else "") or "", winplace.cursor_pos())
+                    except Exception:          # placement is a nicety: never a reason not to open
+                        rect = None
+                subprocess.Popen(app_window_command(browser, url, Path(data_dir) / "window_profile", fullscreen=full, rect=rect),
                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                  cwd=child_cwd(data_dir), env=clean_env())    # never inside the exe's temporary folder
+                if rect:
+                    from . import winplace
+                    winplace.place_titled_async(winplace.APP_TITLE_MARK, rect)    # in real pixels, whatever the browser did with the flags
                 return
             except OSError:
                 pass
