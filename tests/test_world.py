@@ -150,8 +150,8 @@ class InThePage(unittest.TestCase):
         first = cls.context.new_page()
         first.goto(cls.url)                      # the one-time ?k= address sets the session cookie for this context
         first.wait_for_selector("#nav button", state="attached")
+        cls.home = first.url.split("#", 1)[0]    # the window's own address (/w/<id>/), where its cookie is sent
         first.close()
-        cls.home = cls.url.split("?", 1)[0]
 
     @classmethod
     def tearDownClass(cls):

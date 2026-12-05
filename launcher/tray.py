@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 from . import world
+from server.systools import system_tool
 
 
 class NativeTray:
@@ -458,7 +459,7 @@ class TrayController:
             firewall.allow(port)
 
     def _copy(self, text: str) -> None:
-        subprocess.run(["clip"], input=text.encode("ascii", "ignore"), check=False,
+        subprocess.run([system_tool("clip")], input=text.encode("ascii", "ignore"), check=False,
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=5)
 
     def _exit(self) -> None:

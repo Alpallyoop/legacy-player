@@ -44,6 +44,7 @@ from .catalog import SETTINGS_SCHEMA, Catalog, CatalogError
 from .consoles import BY_ID, CONSOLES
 from .lobby_client import LobbyClient, LobbyClientError
 from .scanner import DEFAULT_EXCLUDES, scan
+from server.systools import system_tool
 
 ZIP_OK = {"nes", "snes", "gb", "gbc", "gba", "genesis", "atari"}
 
@@ -2294,7 +2295,7 @@ class LauncherApp:
                 raise AppError("That file is no longer there. Try Rescan.")
         try:
             if sys.platform.startswith("win"):
-                subprocess.Popen(["explorer", f"/select,{target}"] if select else ["explorer", str(target)])
+                subprocess.Popen([system_tool("explorer"), f"/select,{target}"] if select else [system_tool("explorer"), str(target)])
             elif sys.platform == "darwin":
                 subprocess.Popen(["open", "-R", str(target)] if select else ["open", str(target)])
             else:

@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from server.systools import system_tool
 
 RULE = "Legacy Player server"
 RULE_FRIENDS = "Legacy Player friends service"
@@ -76,7 +77,7 @@ def _elevated(args: list[str], run, before: tuple = ()) -> dict:
                                              "-EncodedCommand", _encoded(elevated_script(args, before))))
     outer = (f"$p = Start-Process -FilePath {_POWERSHELL} -ArgumentList {inner} -Verb RunAs -Wait -PassThru "
              "-WindowStyle Hidden; if ($p) { 'LP_EXIT=' + $p.ExitCode }")
-    result = run(["powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", outer], timeout=120)
+    result = run([system_tool("powershell"), "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", outer], timeout=120)
     err = str(getattr(result, "stderr", "") or "").strip()
     out = str(getattr(result, "stdout", "") or "")
     code = re.search(r"LP_EXIT=(-?\d+)", out)
@@ -106,7 +107,7 @@ def status(port: int, run=_run, rule: str = RULE) -> dict:
     if not supported():
         return {"supported": False, "allowed": True, "message": "Not needed on this system."}
     try:
-        out = run(["netsh", "advfirewall", "firewall", "show", "rule", f"name={rule}"])
+        out = run([system_tool("netsh"), "advfirewall", "firewall", "show", "rule", f"name={rule}"])
     except (OSError, subprocess.SubprocessError):
         return {"supported": True, "allowed": False, "message": "Could not read the Windows Firewall."}
     text = out.stdout or ""
@@ -131,8 +132,8 @@ def allow(port: int, run=_run, rule: str = RULE) -> dict:
     try:
         old_rule_stays = False
         if exists(run, rule):          # an old rule for another port or program would never match: replace it, do not pile up copies
-            old_rule_stays = run(["netsh"] + delete_args).returncode != 0
-        direct = None if old_rule_stays else run(["netsh"] + rule_args(port, rule=rule))
+            old_rule_stays = run([system_tool("netsh")] + delete_args).returncode != 0
+        direct = None if old_rule_stays else run([system_tool("netsh")] + rule_args(port, rule=rule))
         if direct is None or direct.returncode != 0:
             detail = _elevated(rule_args(port, rule=rule), run, before=(delete_args,) if old_rule_stays else ()) or {}
     except (OSError, subprocess.SubprocessError) as exc:
@@ -161,7 +162,7 @@ def exists(run=_run, rule: str = RULE) -> bool:
     if not supported():
         return False
     try:
-        out = run(["netsh", "advfirewall", "firewall", "show", "rule", f"name={rule}"])
+        out = run([system_tool("netsh"), "advfirewall", "firewall", "show", "rule", f"name={rule}"])
     except (OSError, subprocess.SubprocessError):
         return False
     return out.returncode == 0 and rule in (out.stdout or "")
@@ -174,7 +175,7 @@ def remove(run=_run) -> dict:
     for rule in (RULE, RULE_FRIENDS):
         args = ["advfirewall", "firewall", "delete", "rule", f"name={rule}"]
         try:
-            if exists(run, rule) and run(["netsh"] + args).returncode != 0 and exists(run, rule):
+            if exists(run, rule) and run([system_tool("netsh")] + args).returncode != 0 and exists(run, rule):
                 _elevated(args, run)
         except (OSError, subprocess.SubprocessError):
             pass

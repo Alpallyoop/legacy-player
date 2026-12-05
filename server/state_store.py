@@ -7,6 +7,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from server.systools import restrict_private
+
 SNAPSHOT_NAME = "lobby_state.json"
 
 
@@ -23,10 +25,11 @@ class StateStore:
     def __init__(self, root: Path) -> None:
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
-        try:
-            os.chmod(self.root, 0o700)
-        except OSError:
-            pass  # Windows ACLs are inherited from the parent folder
+        # Owner-only, on Windows too: chmod does nothing there, and a data folder moved to another drive inherits that
+        # drive's ACL (often "Authenticated Users: modify"), which let any account on the computer read the admin token,
+        # the access key and the meeting-point secret. The folder's grant is inherited by every file written here.
+        # (Audit 2026-12-05.)
+        restrict_private(self.root, folder=True)
 
     def _write_atomic(self, name: str, data: bytes) -> None:
         fd, temporary = tempfile.mkstemp(prefix=".tmp-", dir=self.root)
@@ -56,6 +59,7 @@ class StateStore:
             _log(f"{name} was damaged (wrong length); made a fresh one")
         value = secrets.token_bytes(nbytes)
         self._write_atomic(name, value)
+        restrict_private(path)
         return value
 
     def pepper(self) -> bytes:

@@ -11,6 +11,7 @@ import webbrowser
 from pathlib import Path
 
 from .childenv import child_cwd, clean_env
+from server.systools import which_absolute
 
 
 def find_app_browser() -> str | None:
@@ -30,7 +31,7 @@ def find_app_browser() -> str | None:
         if Path(exe).is_file():
             return exe
     for name in ("microsoft-edge", "google-chrome", "chromium", "chromium-browser", "chrome"):
-        found = shutil.which(name)
+        found = which_absolute(name)
         if found:
             return found
     return None

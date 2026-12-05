@@ -8,6 +8,11 @@ from tests.consenthelp import allow
 from launcher.app import LauncherApp
 
 
+def _base(program: str) -> str:
+    """powershell for 'powershell' and for C:\\Windows\\...\\powershell.exe (system tools go by full path on Windows)."""
+    return program.replace("\\", "/").rsplit("/", 1)[-1].lower().removesuffix(".exe")
+
+
 def _elevated_script(cmd) -> str:
     """What the elevated PowerShell would run: decoded from its -EncodedCommand (there is no script file any more)."""
     import base64
@@ -80,10 +85,10 @@ class FirewallRemoveTests(unittest.TestCase):
         state = {"there": True}
 
         def run(args, timeout=15.0):
-            calls.append(args[0])
-            if args[0] == "netsh" and "show" in args:
+            calls.append(_base(args[0]))
+            if _base(args[0]) == "netsh" and "show" in args:
                 return R(0 if state["there"] else 1, firewall.RULE if state["there"] else "")
-            if args[0] == "netsh" and "delete" in args:
+            if _base(args[0]) == "netsh" and "delete" in args:
                 return R(1)                      # not an administrator
             state["there"] = False               # the elevated run worked
             return R(0)
@@ -188,7 +193,7 @@ class Round4Tests(unittest.TestCase):
 
     def test_firewall_cancel_is_told_apart_and_a_manual_command_is_given(self):
         def run(cmd, timeout=15.0):
-            if cmd[0] == "powershell":
+            if _base(cmd[0]) == "powershell":
                 return mock.Mock(stderr="The operation was canceled by the user.")
             return mock.Mock(returncode=1, stdout="")
         with mock.patch("launcher.firewall.supported", return_value=True):
@@ -354,7 +359,7 @@ class FirewallTrustsNetshTests(unittest.TestCase):
         from pathlib import Path as P
 
         def run(cmd, timeout=15.0):
-            if cmd[0] == "powershell":
+            if _base(cmd[0]) == "powershell":
                 return mock.Mock(stderr="", stdout="LP_EXIT=0\n")
             return mock.Mock(returncode=1, stdout="")          # reading the rule never matches
         with mock.patch("launcher.firewall.supported", return_value=True):
@@ -367,7 +372,7 @@ class FirewallTrustsNetshTests(unittest.TestCase):
         seen = {}
 
         def run(cmd, timeout=15.0):
-            if cmd[0] == "powershell":
+            if _base(cmd[0]) == "powershell":
                 seen["script"] = _elevated_script(cmd)
                 return mock.Mock(stderr="", stdout="LP_EXIT=0\n")
             if "show" in cmd:
