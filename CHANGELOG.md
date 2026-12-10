@@ -61,6 +61,11 @@ never released), with everything since. The merge is described in `docs/audits/M
 
 ### Security
 
+- **The installer checks the update signature.** `install.ps1` (and `lp install`) verifies the maintainers' Ed25519
+  signature on the release before unpacking it, like the app does before an update, and refuses an unsigned release
+  from 0.7.51 on.
+- **Windows: a program on PATH is never taken from the current folder**, even where Python's own lookup would; and a
+  server answer the client never reads now frees its connection slot on Windows too (big answers go out in pieces).
 - **Security audit of 5 December 2026** (`docs/audits/AUDIT_2026-12-05.md`):
   - **The problem-report receiver** limits wrong admin tokens (10 per address in ten minutes; then even the right one
     waits) and reports (10 per address a minute, so one sender can not use up everyone's budget), refuses an admin
