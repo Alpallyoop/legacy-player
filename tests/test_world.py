@@ -109,9 +109,10 @@ class Holidays(unittest.TestCase):
 
 
 class StartAndNav(unittest.TestCase):
-    def test_tabs_are_home_library_servers_tv_setup(self):
+    def test_tabs_are_home_library_servers_setup_and_tv_mode_is_in_the_footer(self):
         line = PAGE[PAGE.index("const PRIMARY="):].split("\n", 1)[0]
-        self.assertEqual(["home", "library", "servers", "tv", "setup"], re.findall(r'\["(\w+)","', line))     # TV mode replaced Console mode
+        self.assertEqual(["home", "library", "servers", "setup"], re.findall(r'\["(\w+)","', line))
+        self.assertIn('id="foottv"', PAGE)                 # TV mode sits in the middle of the footer bar
 
     def test_start_page_hook_for_tv_mode(self):
         self.assertIn('start==="tv"&&!S.tvBooted&&typeof enterTvMode==="function")enterTvMode({intro:true})', PAGE)
@@ -150,8 +151,8 @@ class InThePage(unittest.TestCase):
         first = cls.context.new_page()
         first.goto(cls.url)                      # the one-time ?k= address sets the session cookie for this context
         first.wait_for_selector("#nav button", state="attached")
+        cls.home = first.url.split("#", 1)[0]    # the window's own address (/w/<id>/), where its cookie is sent
         first.close()
-        cls.home = cls.url.split("?", 1)[0]
 
     @classmethod
     def tearDownClass(cls):

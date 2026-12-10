@@ -115,6 +115,14 @@ light up on the drawing. **Map buttons** (a mapping panel laid out like Dolphin'
 layout. For GameCube games in Dolphin, Legacy Player can write your controllers into Dolphin's own file for you (the
 "Change Dolphin's settings files" permission; your old file is kept and put back when you turn it off).
 
+**Who plays** at the top shows Player 1 to 4 and the device each uses; Player 1 also has the keyboard and mouse.
+Keyboard keys are mapped in the same boxes as a controller and light up while held. When a game starts, connected pads
+become the next free players and Legacy Player writes them (and your keys) into RetroArch, and into Dolphin for
+GameCube games (Preferences > Play > Controllers, "Set up my controls in the emulator when a game starts"; on by
+default). The left stick moves the d-pad only on consoles that had no stick, unless you choose otherwise there. The
+**Peripheral lab** on the same page tries every pad, the keyboard, the mouse, the speakers and the microphone; nothing
+is recorded or sent.
+
 **Controller acting up?** Press **Input check** on the Controllers page, or hold **Back + Y** for two seconds anywhere:
 it shows what each controller sends, how it is read, and where each press went. If a hint says another window is in
 front, click Legacy Player (or press Alt+Tab): controllers only reach the window that is in front.
@@ -126,7 +134,7 @@ window over the game with Force quit, full screen or windowed, and your room cod
 
 TV mode is a full-screen home for the couch, made to be used with only a controller (an Xbox-style pad works best).
 
-**Open it:** the TV mode tab, Games > TV mode, **F11**, **Ctrl+Shift+T**, the controller's **Guide** button, or hold
+**Open it:** the little TV in the middle of the footer bar (or next to the welcome on Home), Games > TV mode, **F11**, **Ctrl+Shift+T**, the controller's **Guide** button, or hold
 **Back + Start** for a second (not while a game runs). **Leave it:** Start menu > Exit TV mode, or the Power row.
 
 | Controller | Keyboard | What it does |
@@ -212,7 +220,7 @@ Friends need no extra set-up: your friends list lives on the **server you are co
 server you joined with a server code), and it travels over that server's encrypted connection.
 
 1. Open **Friends** and press **Get my friend code**. Legacy Player asks for the "Friends service" permission first.
-2. Give your friend code (like `MK7Q-4X2P-9HTA`) to a friend, or type theirs (**Add a friend**). They accept your
+2. Your code sits at the top right of the Friends page behind an eye: press it to show the code and the copy button. Give your friend code (like `MK7Q-4X2P-9HTA`) to a friend, or type theirs (**Add a friend**). They accept your
    request, and you are friends.
 3. Now you can see who is online, send messages and make group chats (up to 10 people), and invite friends into your
    room. Messages are **end-to-end encrypted**: the server stores them but can't read them, and keeps them a week.
@@ -225,6 +233,12 @@ Good to know:
 - While friends are in use, Legacy Player checks in every 30 seconds, even with the window closed to the tray, so your
   friends see you online. A new message, friend request or invite shows as a notice in the app, or as a tray
   notification when the window is closed (click it to open Friends).
+- The Friends page has tabs: Overview, Friends, Messages, Requests, Invites and Blocked. The bell at the top right of
+  the window collects requests, invites and messages.
+- **Where your friends list lives.** Not on anyone's PC by accident and never through your address: it is kept by the
+  friends service of the server you are connected to (or a separate friends service someone rents), reached over that
+  server's encrypted connection, and the meeting point only introduces the two computers. Friends see your name and
+  status, never your address. Messages are encrypted on your PC with keys that stay on your PC.
 - Each conversation has a **safety code**. If it is the same on both screens, nobody swapped a key in between. If a
   friend's key changes, the app warns you.
 - You can **block** a player (they are not told) and **report** a player or a single message to whoever runs the
@@ -255,7 +269,7 @@ Tools > Doctor check-up.
 | Problem | Try this |
 |---|---|
 | A game won't start | Ask the doctor: it names the missing emulator, core or BIOS for that console. |
-| A game opens on the wrong screen or not full screen | Configure > Where and how games open, or "Play with options…" on the game. |
+| A game opens on the wrong screen or not full screen | Configure > Display and video > Where games open (try it on the test bench there), or "Play with options…" on the game. |
 | A button is wrong | Configure > Controllers > Map buttons. |
 | A feature does nothing and asks for permission | That is on purpose: read the box and Allow, or turn it on under Account > Permissions. |
 | "Please review N permissions" | A permission changed in an update. Open Permissions and look at it again. |

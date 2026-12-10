@@ -71,7 +71,7 @@ option{background:#141a33;color:#eef1ff}
 .wtile{display:flex;flex-direction:column;gap:4px;text-align:left;padding:6px 6px 8px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font:inherit;transition:transform .12s,border-color .15s}
 .wtile:hover{border-color:var(--accent);transform:translateY(-2px)}.wtile.on{outline:3px solid var(--accent);outline-offset:1px;border-color:transparent}.wtile:focus-visible{outline:3px solid var(--text);outline-offset:1px}
 .wtile .wthumb{width:100%;aspect-ratio:120/54;height:auto;border-radius:8px;image-rendering:pixelated;display:block;border:1px solid var(--line)}
-.wtile b{font-size:.9rem;padding:0 2px}.wtile span{font-size:.74rem;color:var(--mute);padding:0 2px;line-height:1.3}
+.wtile b{font-size:.9rem;padding:0 2px}.wtile span{font-size:.74rem;color:color-mix(in srgb,var(--text) 72%,var(--mute));padding:0 2px;line-height:1.3}
 .themes .wsw{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);padding:0;cursor:pointer;image-rendering:pixelated}
 .themes .wsw.on{outline:3px solid var(--accent);outline-offset:2px}.themes .wsw:focus-visible{outline:3px solid var(--text);outline-offset:2px}
 /* holidays: the one-time question and the note in the theme pickers */
@@ -165,7 +165,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .badge.experimental,.badge.not-practical{color:var(--warn);border-color:var(--warn)}
 .list .game{flex-direction:row;align-items:center;min-height:0;padding:10px 14px}
 .muted{color:var(--mute)}.small{font-size:.85rem}.bad{color:var(--bad)}.good{color:var(--accent2)}.warn{color:var(--warn)}
-.why{background:var(--panel2);border-left:3px solid var(--accent);padding:9px 14px;border-radius:10px;margin:8px 0 14px;color:var(--mute);font-size:.9rem}
+.why{background:var(--panel2);border-left:3px solid var(--accent);padding:9px 14px;border-radius:10px;margin:8px 0 14px;color:color-mix(in srgb,var(--text) 72%,var(--mute));font-size:.9rem}.why a,.why .linkbtn,.why button.link{color:var(--text);text-decoration:underline}
 .i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--mute);color:var(--mute);font-size:.7rem;cursor:pointer;margin-left:6px;background:none}
 table{border-collapse:collapse;width:100%}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{color:var(--mute);font-weight:600;font-size:.82rem}
 tr.avg td{border-top:2px solid var(--line)}
@@ -406,7 +406,10 @@ textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line)
 .office.visiting .pressstart{display:none}
 .docsay.talk::after{content:"";display:inline-block;width:8px;height:12px;background:#2b3157;margin-left:3px;animation:blinkc .5s steps(1) infinite}
 .docsay .more{display:inline-block;animation:blinkc .8s steps(1) infinite}
-.docsay{min-height:34px;max-width:86%}
+.docsay{min-height:34px;max-width:86%;flex-shrink:0;line-height:1.5;overflow-wrap:anywhere;white-space:normal;text-wrap:pretty}
+/* long lines never get squeezed or cut: the bubble grows upwards into the wall, and past three lines the text gets smaller */
+.retiresay,.rxsay{flex-shrink:0;overflow-wrap:anywhere;white-space:normal;line-height:1.5}
+.docsay.long{font-size:11px}.docsay.vlong{font-size:10px;max-width:92%}
 .rx{position:absolute;right:14px;bottom:128px;z-index:8;width:170px;background:#fffbe6;color:#3a2a14;padding:12px 14px;font:700 13px ui-monospace,Consolas,monospace;transform:rotate(3deg);box-shadow:4px 6px 0 #0006;animation:rxin .5s cubic-bezier(.2,1.4,.4,1) both}
 .rx .rxh{border-bottom:2px dashed #3a2a14;padding-bottom:4px;margin-bottom:6px;color:#c0392b}.rx .rxs{text-align:right;margin-top:6px;font-style:italic}
 @keyframes rxin{from{transform:rotate(-12deg) scale(.2);opacity:0}}
@@ -753,6 +756,192 @@ label:has(>input[type=checkbox]:not(.switch input))>input,label:has(>input[type=
  #nav{flex-wrap:wrap!important;white-space:normal}
  .menu.open>.dd{position:fixed;left:8px!important;right:8px!important;top:var(--ddtop,38px);max-height:calc(100vh - 60px);overflow:auto;width:auto;max-width:none}
 }
+
+/* ================= frame: footer bar, side nav, notifications (2026-12) ================= */
+main{padding-bottom:84px}
+#footbar{position:fixed;left:0;right:0;bottom:0;z-index:29;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;
+ padding:6px 16px;background:var(--chrome);backdrop-filter:blur(18px) saturate(1.3);border-top:1px solid var(--line);min-height:44px}
+#footbar .fl,#footbar .fr{display:flex;min-width:0}#footbar .fl{justify-content:flex-start}#footbar .fr{justify-content:flex-end;gap:8px}#footbar .fc{display:flex;justify-content:center}
+#footbar .inpill,#footbar .srvpill{max-width:min(380px,32vw)}
+.tvbtn{display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:.86rem;font-weight:700;color:var(--text);background:transparent;border:1px solid transparent;border-radius:10px;padding:5px 12px;cursor:pointer}
+.tvbtn:hover,.tvbtn:focus-visible{background:var(--glass,#ffffff14);border-color:var(--line)}
+/* a little TV that is switched on: the screen flickers and glitches */
+.tvicon{position:relative;display:inline-block;width:26px;height:20px;border:2px solid currentColor;border-radius:4px;flex:none}
+.tvicon::before,.tvicon::after{content:"";position:absolute;bottom:-6px;width:2px;height:5px;background:currentColor}
+.tvicon::before{left:6px;transform:rotate(25deg)}.tvicon::after{right:6px;transform:rotate(-25deg)}
+.tvscr{position:absolute;inset:2px;border-radius:2px;overflow:hidden;background:linear-gradient(135deg,#4f8cff,#7a5cff 50%,#3be0a8);animation:tvflick 2.6s steps(1) infinite}
+.tvscr::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0006 0 1px,transparent 1px 3px)}
+.tvscr::after{content:"";position:absolute;left:-10%;right:-10%;height:30%;top:30%;background:#fff8;mix-blend-mode:overlay;animation:tvroll 1.7s linear infinite}
+@keyframes tvflick{0%,100%{filter:none;transform:none}12%{filter:hue-rotate(90deg) saturate(2);transform:translateX(1px)}13%{filter:none;transform:translateX(-1px)}47%{filter:brightness(1.6)}48%{filter:none}71%{filter:hue-rotate(200deg);transform:skewX(8deg)}72%{transform:none;filter:none}}
+@keyframes tvroll{from{top:-30%}to{top:110%}}
+@media(prefers-reduced-motion:reduce){.tvscr,.tvscr::after{animation:none}}
+.tvbig .tvicon{width:46px;height:34px;border-width:3px}.tvbig .tvicon::before,.tvbig .tvicon::after{bottom:-9px;height:8px;width:3px}
+/* side nav: slides in from the left edge (mouse at the edge, or a controller pressing left at the leftmost item) */
+#edgehot{position:fixed;left:0;top:0;bottom:0;width:8px;z-index:41}
+#sidenav{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:42;transform:translateX(-105%);transition:transform .18s ease;
+ background:var(--chrome);backdrop-filter:blur(20px) saturate(1.3);border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:2px;overflow:auto;box-shadow:8px 0 30px #0006}
+#sidenav.open{transform:none}
+#sidenav .sh{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:12px 12px 4px}
+#sidenav button{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--text);background:transparent;border:0;border-radius:10px;padding:9px 12px;cursor:pointer}
+#sidenav button .ic{width:22px;text-align:center;flex:none}
+#sidenav button:hover,#sidenav button:focus-visible{background:var(--glass,#ffffff14);outline:none}#sidenav button.on{background:var(--accent-soft,#7a5cff33);font-weight:700}
+@media(prefers-reduced-motion:reduce){#sidenav{transition:none}}
+/* notifications: a bell in the menu bar and a panel; new ones also pop up as toasts */
+.bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;font:inherit;color:var(--text);background:transparent;border:1px solid transparent;border-radius:9px;cursor:pointer;margin-right:6px}
+.bell:hover,.bell:focus-visible{background:var(--glass,#ffffff14);border-color:var(--line)}
+.bell .n{position:absolute;top:-3px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e5484d;color:#fff;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.notepanel{position:absolute;right:0;top:calc(100% + 6px);width:min(380px,92vw);max-height:70vh;overflow:auto;z-index:60;background:linear-gradient(var(--panel),var(--panel)),var(--bg,#0b0d1f);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #000a;padding:8px}
+.notepanel .nh{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 8px;font-weight:800}
+.note{display:flex;gap:10px;align-items:flex-start;padding:9px 8px;border-radius:10px;cursor:pointer}.note:hover{background:var(--glass,#ffffff14)}
+.note .ni{font-size:1.1rem;line-height:1.2;width:22px;text-align:center}.note .nt{flex:1;min-width:0;overflow-wrap:anywhere}.note .nw{font-size:.74rem;color:var(--mute)}
+.note.unread .nt{font-weight:700}
+
+.fold{border:1px solid var(--line);border-radius:14px;background:var(--glass,#ffffff0d);margin:10px 0}
+.foldhead{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:var(--text);background:transparent;border:0;padding:12px 14px;cursor:pointer;text-align:left;border-radius:14px}
+.foldhead:hover,.foldhead:focus-visible{background:var(--glass,#ffffff10)}
+.foldic{font-size:1.15rem;width:24px;text-align:center}.foldt{flex:1;font-weight:800;display:flex;flex-direction:column;gap:2px}.foldd{font-weight:400;font-size:.8rem;color:color-mix(in srgb,var(--text) 70%,var(--mute))}
+.chev{transition:transform .15s}.fold:not(.open) .chev{transform:rotate(-90deg)}.fold:not(.open)>.foldbody{display:none}.foldbody{padding:0 14px 12px}
+.mfold{margin:4px 6px;border-radius:10px}.mfold .foldhead{padding:8px 10px}.mfold .foldbody{padding:0 8px 8px}
+.pmenu{min-width:330px;max-width:360px;white-space:normal}
+.pcard{display:flex;gap:12px;align-items:center;padding:10px 12px 12px}.pav{flex:none}.pinfo{min-width:0;display:flex;flex-direction:column;gap:4px}
+.pname{font-weight:800;font-size:1.02rem;overflow-wrap:anywhere}.pst{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--mute)}
+.pdot{width:9px;height:9px;border-radius:50%;background:#7c8196}.pst.on .pdot{background:#3be0a8;box-shadow:0 0 8px #3be0a8}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0 4px}
+.mic{display:inline-block;width:22px;text-align:center;margin-right:6px}
+.fcode{display:inline-flex;align-items:center;gap:6px}.iconbtn{font:inherit;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--text);padding:2px 6px;cursor:pointer;line-height:1.2}
+.iconbtn:hover,.iconbtn:focus-visible{background:var(--glass,#ffffff14);border-color:var(--line)}
+.collarbox{display:flex;gap:12px;align-items:center}.collarprev{flex:none}
+.swatches{display:grid;grid-template-columns:repeat(4,26px);gap:8px;margin-top:8px}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid #fff3;cursor:pointer;padding:0}.sw.on{outline:3px solid var(--text);outline-offset:2px}
+.tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+
+.cicon{display:inline-flex;align-items:center;justify-content:center;flex:none;image-rendering:pixelated}
+.drift{overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);padding:4px 0}
+.dtrack{display:flex;gap:12px;width:max-content;animation:drift var(--dur,40s) linear infinite}
+.drift:hover .dtrack,.drift:focus-within .dtrack{animation-play-state:paused}
+@keyframes drift{from{transform:translateX(calc(-50% - 6px))}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.dtrack{animation:none}.drift{overflow-x:auto}}
+.dcard{display:flex;align-items:center;gap:10px;min-width:210px;max-width:260px;height:58px;padding:8px 14px;font:inherit;color:var(--text);text-align:left;cursor:pointer;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7a5cff) 30%,transparent),var(--glass,#ffffff10));border:1px solid var(--line);border-radius:14px}
+.dcard:hover,.dcard:focus-visible{border-color:var(--accent,#7a5cff);outline:none}
+.welcomerow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.tvhero{padding:8px 10px}.tvhero:hover .tvscr{animation-duration:.6s}
+.dcard .dl{display:flex;flex-direction:column;min-width:0;line-height:1.25}.dcard .dl b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard .dl span{font-size:.76rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard.martin{cursor:default;background:var(--glass,#ffffff0c);border-style:dashed}
+.lick{position:relative;display:inline-block;width:30px;height:28px;flex:none}.lick>*{position:absolute;left:0;top:0}
+.lick .lk2{animation:lick 1.1s steps(1) infinite}.lick .lk1{animation:lick 1.1s steps(1) infinite reverse}
+@keyframes lick{0%{opacity:1}50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.lick .lk2{display:none}.lick .lk1{animation:none}}
+
+.supplies{display:flex;flex-direction:column;gap:2px}
+.sup{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}.sup:last-of-type{border-bottom:0}
+.supic{font-size:1.4rem;width:30px;text-align:center;flex:none}.supt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.suppath{font-size:.78rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pillst{flex:none;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.pillst.ok{color:#3be0a8;border-color:#3be0a866;background:#3be0a81a}.pillst.no{color:#ffb454;border-color:#ffb45466;background:#ffb4541a}
+.corechips{display:flex;flex-wrap:wrap;gap:6px}.corechip{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:9px;border:1px solid var(--line);font-size:.75rem;opacity:.6}
+.corechip.on{opacity:1;border-color:#3be0a855}.corechip .cst{font-weight:900}.corechip.on .cst{color:#3be0a8}
+.supbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px}
+.infodot{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-size:.75rem;font-weight:800;cursor:help;color:var(--mute)}
+
+.conready{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.crchip{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--glass,#ffffff08);opacity:.62}
+.crchip.on{opacity:1;border-color:#3be0a855;background:linear-gradient(135deg,#3be0a814,transparent)}
+.crn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.crn b{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crn span{font-size:.74rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crst{font-weight:900;color:#3be0a8}.crchip:not(.on) .crst{color:var(--mute)}
+.engname{display:flex;align-items:center;gap:10px}.engcons{display:flex;flex-wrap:wrap;gap:6px}.engcon{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:1px solid var(--line);border-radius:8px;white-space:nowrap}
+
+.ddwrap{position:relative;display:inline-flex;vertical-align:middle;max-width:100%}
+.ddnative{position:absolute!important;inset:0;opacity:0;pointer-events:none;width:100%!important;height:100%}
+.ddbtn{display:inline-flex;align-items:center;gap:8px;width:100%;min-width:72px;font:inherit;color:var(--text);text-align:left;cursor:pointer;
+ background:var(--glass,#ffffff12);border:1px solid var(--line);border-radius:12px;padding:8px 12px;transition:border-color .12s,background .12s}
+.ddbtn:hover{border-color:color-mix(in srgb,var(--accent,#7a5cff) 60%,var(--line))}.ddbtn:focus-visible,.ddbtn[aria-expanded="true"]{outline:none;border-color:var(--accent,#7a5cff);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#7a5cff) 30%,transparent)}
+.ddbtn:disabled{opacity:.5;cursor:default}.ddv{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ddc{font-size:.8em}
+.ddwrap.small .ddbtn{padding:4px 9px;font-size:.85rem;border-radius:9px}
+.ddlist{position:fixed;z-index:200;overflow:auto;padding:5px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent,#7a5cff) 45%,var(--line));
+ background:linear-gradient(color-mix(in srgb,var(--accent,#7a5cff) 12%,transparent),transparent),linear-gradient(var(--panel),var(--panel)),var(--bg,#0b0d1f);box-shadow:0 16px 40px #000a;animation:ddin .1s ease-out}
+@keyframes ddin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.ddo{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;color:var(--text)}
+.ddo:hover,.ddo.act{background:color-mix(in srgb,var(--accent,#7a5cff) 28%,transparent)}.ddo.on{font-weight:800}.ddo.off{opacity:.4;cursor:default}
+.ddk{margin-left:auto;padding-left:12px;color:var(--accent,#7a5cff)}
+
+.storehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.stabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.stab{display:inline-flex;gap:6px;align-items:center;font:inherit;color:var(--text);background:transparent;border:0;border-radius:9px;padding:7px 12px;cursor:pointer}
+.stab.on{background:color-mix(in srgb,var(--accent,#7a5cff) 24%,var(--panel));color:var(--text);font-weight:800;box-shadow:inset 0 0 0 2px var(--accent,#7a5cff)}.stab:hover:not(.on){background:var(--panel2)}
+.sbar{flex:1;min-width:80px;height:9px;border-radius:9px;background:var(--panel2);overflow:hidden}.sbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent,#7a5cff),#3be0a8);border-radius:9px}
+.sbar.drive i{background:linear-gradient(90deg,#4f8cff,#7a5cff)}
+.sstack{display:flex;height:16px;border-radius:9px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}.sstack i{display:block;min-width:2px}
+.dusage{flex:1;min-width:120px}.dusage .sstack{height:10px}
+.slegend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:.8rem;color:var(--mute)}.slegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media(max-width:900px){.sgrid{grid-template-columns:1fr}}
+.slist{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.srow{display:flex;align-items:center;gap:12px;width:100%;font:inherit;color:var(--text);text-align:left;background:transparent;border:0;border-radius:10px;padding:9px 8px;cursor:pointer}
+.srow:hover:not(.static),.srow:focus-visible{background:var(--panel2);outline:none}.srow.static{cursor:default}
+.srt{flex:0 1 240px;min-width:0;display:flex;flex-direction:column;line-height:1.25}.srt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srt span{font-size:.78rem;color:var(--mute)}
+.ssize{white-space:nowrap;min-width:72px;text-align:right}.chev2{color:var(--mute);font-size:1.2rem}.drv{font-size:1.3rem}
+.crumbs{display:flex;align-items:center;gap:4px;margin:0 0 10px;flex-wrap:wrap}.linkbtn{font:inherit;color:var(--link);background:none;border:0;padding:0;cursor:pointer;text-align:left}.linkbtn:hover{text-decoration:underline}
+.stable td{vertical-align:middle}
+
+.fhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:0 0 12px}
+.fcount{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}.fcount .fc{display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:default}
+.fcount .fc.on{color:#3be0a8}.fmycode{justify-self:end}
+.pres{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7c8196;flex:none}.pres.on{background:#3be0a8;box-shadow:0 0 8px #3be0a8aa}
+.ftiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}@media(max-width:820px){.ftiles{grid-template-columns:1fr 1fr}}
+.ftile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font:inherit;color:var(--text);text-align:left;cursor:pointer;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.ftile:hover,.ftile:focus-visible{border-color:var(--accent,#7a5cff);outline:none}.ftile b{font-size:1.6rem;line-height:1.1}.ftile span{font-size:.8rem;color:var(--mute)}.fti{font-size:1.1rem}
+
+.tbench{display:flex;flex-direction:column;gap:12px}
+.tbbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tbbar .ddwrap:first-child{flex:1;min-width:220px}
+.tbmon{position:relative;border-radius:14px;border:3px solid #1d2238;background:#05070f;box-shadow:inset 0 0 0 2px #ffffff10,0 14px 40px #0008;overflow:hidden;display:flex;flex-direction:column}
+.tbmon.full{border-color:#000}.tbmon.max{position:fixed;inset:20px;z-index:150}
+.tbwin{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:#2b3157;color:#dfe5ff;font-size:.75rem}
+.tbscreen{position:relative;height:clamp(240px,42vh,520px);display:flex;align-items:center;justify-content:center;background:#000}
+.tbmon:fullscreen .tbscreen{height:100vh}.tbmon.max .tbscreen{height:calc(100% - 26px)}
+.tbcv{display:block;background:#000}
+.tblabel{position:absolute;inset:auto 0 50%;transform:translateY(50%);text-align:center;color:#8fa0d6;font:700 14px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+.tbtear{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#fff8,transparent);transform:translateX(12px);display:none;pointer-events:none}
+.tbbottom{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;min-height:86px}
+.tbdrive{position:relative;width:260px;height:46px;border-radius:10px;background:linear-gradient(#3a4058,#23283d);border:2px solid #14172a;box-shadow:inset 0 2px #ffffff22}
+.tbslot{position:absolute;left:16px;right:60px;top:20px;height:4px;border-radius:2px;background:#0b0d18}
+.tbled{position:absolute;right:16px;top:18px;width:8px;height:8px;border-radius:50%;background:#555}.tbdrive.loaded .tbled{background:#3be0a8;box-shadow:0 0 8px #3be0a8}
+.tbtray{position:absolute;left:24px;right:68px;top:22px;height:14px;border-radius:0 0 8px 8px;background:#2d3350;border:2px solid #14172a;border-top:0;transform:translateY(0);transition:transform .45s cubic-bezier(.3,1.4,.6,1),height .45s}
+.tbdrive.open .tbtray{transform:translateY(22px);height:34px}
+.tbdisc{position:absolute;left:50%;top:2px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:conic-gradient(#c9d6ff,#f4c6ff,#c6fff0,#fff2c6,#c9d6ff);border:2px solid #14172a;opacity:0;transition:opacity .2s}
+.tbdisc::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#2d3350}
+.tbdrive.loaded .tbdisc{opacity:1}.tbdrive.loaded:not(.open) .tbdisc{opacity:0}
+.tbhud{display:flex;gap:6px}.tbkey{min-width:34px;padding:5px 9px;border-radius:9px;border:1px solid var(--line);text-align:center;font:800 .78rem ui-monospace,Consolas,monospace;color:var(--mute);transition:all .08s}
+.tbkey.on{background:var(--accent,#7a5cff);color:#fff;border-color:transparent;transform:translateY(2px);box-shadow:0 0 12px var(--accent,#7a5cff)}
+.tbinfo{min-height:1.2em}
+@media(prefers-reduced-motion:reduce){.tbtray{transition:none}}
+
+.emfams{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.emfam{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel2)}
+.emfh{display:flex;gap:8px;align-items:center;font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:2px 2px 6px}
+.emrow{display:flex;align-items:center;gap:10px;padding:5px 2px}.emrow b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segmented.small button{padding:4px 9px;font-size:.78rem}
+
+.prefs{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}@media(max-width:860px){.prefs{grid-template-columns:1fr}}
+.ptabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:110px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+@media(max-width:860px){.ptabs{flex-direction:row;flex-wrap:wrap;position:static}}
+.ptab{display:flex;align-items:center;gap:10px;font:inherit;color:var(--text);text-align:left;background:transparent;border:0;border-radius:10px;padding:10px 12px;cursor:pointer}
+.ptab:hover{background:var(--panel2)}.ptab.on{background:color-mix(in srgb,var(--accent,#7a5cff) 24%,var(--panel));color:var(--text);font-weight:800;box-shadow:inset 0 0 0 2px var(--accent,#7a5cff)}
+.ptdesc{margin:2px 0 6px}.setrow{margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}.setrow .muted{color:color-mix(in srgb,var(--text) 70%,var(--mute))}.setrow:last-child{border-bottom:0}
+.volctl{display:inline-flex;align-items:center;gap:10px}.volctl input{width:200px;accent-color:var(--accent,#7a5cff)}.volv{min-width:44px;text-align:right}
+.meter{flex:1;max-width:240px;height:12px;border-radius:8px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3be0a8,#ffd23f,#e5484d);transition:width .05s}
+/* players, keyboard mapping and the peripheral lab (Controllers page) */
+.plist{display:grid;gap:6px}.prow{display:grid;grid-template-columns:38px 26px minmax(0,1fr) 12px;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+.prow.live{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}.pnum{font-weight:800;color:var(--accent)}.pic{text-align:center}.pdev{min-width:0;overflow-wrap:anywhere}
+.pdot{width:10px;height:10px;border-radius:50%}.pdot.on{background:#3fb950;box-shadow:0 0 6px #3fb95099}.pdot.off{background:var(--mute);opacity:.5}
+.dm-f.listen{outline:2px dashed var(--accent);outline-offset:1px}
+.lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.labcell{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}.labcell.wide{grid-column:1/-1}
+.labcell h4{margin:0 0 6px}.ktest{min-height:64px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px dashed var(--line);border-radius:8px}
+.kcap{padding:4px 9px;border-radius:6px;border:1px solid var(--line);font:600 13px ui-monospace,Consolas,monospace}.kcap.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mpad{position:relative;height:120px;border:1px dashed var(--line);border-radius:8px;overflow:hidden;cursor:crosshair;touch-action:none}
+.mdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent);left:50%;top:50%;pointer-events:none}
+.mb{padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px}.mb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* TV mode covers the page: the page behind it stops animating (drift strips, the glitching TV) so nothing runs unseen */
+body:has(#tvmode.in) #main *,body:has(#tvmode.in) #footbar *,body:has(#tvmode.in) .chrome *{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -767,12 +956,17 @@ label:has(>input[type=checkbox]:not(.switch input))>input,label:has(>input[type=
   <div class="brand" id="brand" tabindex="0" role="button" title="Home"><span id="logomartin"></span><span class="wordmark">Legacy <b>Player</b></span></div>
   <nav id="nav" aria-label="Sections"></nav>
   <div class="grow"></div>
-  <button type="button" class="inpill off" id="inpill"><span class="dot"></span><span id="intxt">input…</span></button>
-  <button type="button" class="srvpill off" id="srv"><span class="dot"></span><span id="srvtxt">server…</span></button>
  </header>
  <div id="livebar" hidden></div>
 </div>
 <main id="main"></main>
+<nav id="sidenav" aria-label="All sections" aria-hidden="true"></nav>
+<div id="edgehot" aria-hidden="true"></div>
+<footer id="footbar">
+ <div class="fl"><button type="button" class="inpill off" id="inpill"><span class="dot"></span><span id="intxt">input…</span></button></div>
+ <div class="fc"><button type="button" class="tvbtn" id="foottv" title="Enter TV mode (F11)"><span class="tvicon" aria-hidden="true"><span class="tvscr"></span></span><span>TV mode</span></button></div>
+ <div class="fr"><button type="button" class="srvpill off" id="srv"><span class="dot"></span><span id="srvtxt">server…</span></button></div>
+</footer>
 <div id="toasts" aria-live="polite"></div>
 <div id="boot"><div id="bootmartin"></div><div class="muted">Waking Martin<span class="dots"></span></div></div>
 <script>
@@ -895,7 +1089,21 @@ async function playOptionsFor(g){const o=await act(()=>api("play_options",g.open
 async function forceQuit(){
  if(!S.running||!await ask("Force quit "+S.running.title+"? It stops right away and anything you have not saved is lost.","Force quit"))return;
  const r=await act(()=>api("force_quit"));if(r){S.running=null;toast("Stopped "+r.stopped);go()}}
-async function launchGame(g,opts){opts=opts||{};
+/* Before a game starts (Preferences > Controllers > "Set up my controls..."): every connected pad that is not yet a player
+   becomes the next free player, and an assigned pad that moved to another slot is told its new slot. The launcher then
+   writes those pads (with their button mapping) into the emulator. Quiet: nothing to answer, a short note when it changes. */
+async function autoAssignPads(){
+ if(S.settings&&S.settings.auto_input_setup===false)return;
+ const live=livePads();if(!live.length)return;
+ try{S.P=S.P||await api("pads")}catch(e){return}
+ const players=Object.assign({},S.P.players||{}),added=[];
+ for(const p of live){const key=padKey(p),owner=Object.keys(players).find(n=>players[n]===key),prof=S.P.profiles&&S.P.profiles[key];
+  const body={id:p.id,name:padPrettyName(p.id),standard:p.mapping==="standard",index:p.index};
+  if(owner){if(!prof||prof.index!==p.index){try{S.P=await api("pad_assign",{player:+owner,...body})}catch(e){}}continue}
+  const free=[1,2,3,4].find(n=>!players[String(n)]);if(!free)break;
+  try{S.P=await api("pad_assign",{player:free,...body});players[String(free)]=key;added.push("Player "+free+": "+padPrettyName(p.id).slice(0,30))}catch(e){}}
+ if(added.length)toast(added.join(" · "))}
+async function launchGame(g,opts){opts=opts||{};await autoAssignPads();
  let r=null;const once=opts.emulator?{emulator:opts.emulator}:{},og=opts.emulator?{openWith:opts.emulator}:{};   /* Open with: this start only */
  if(opts.options){const c=await playOptionsFor(Object.assign({},g,og));if(!c)return null;r=await act(()=>api("launch",{id:g.id,display:c,...once}))}
  else{r=await act(()=>api("launch",{id:g.id,interactive:true,...once}));
@@ -990,14 +1198,19 @@ const AVATARS={
  gem:{name:"Gem",rows:["........",".LLLLLL.","LWLLLLBL","LLLLLLBB",".LLLLBB.","..LLBB..","...LB...","........"]},
  moon:{name:"Moon",rows:["..YYY...",".YYY....","YYY.....","YYY.....","YYY.....",".YYY....","..YYYY..","........"]},
 };
-function martin(size,cls){return pixels(MARTIN,size,"martin "+(cls||""))}
+/* Martin's collar (Preferences or the profile menu): Q is the collar in the chosen colour, J the gold bell */
+const COLLARS={red:"#d93a3a",blue:"#3a6fd9",green:"#2fae5b",gold:"#e2b53a",purple:"#8a4fd9",pink:"#e46aa8",teal:"#1fb5a8",black:"#2a2a33"};
+function dressMartin(rows){const st=S.settings||{};if(!st.martin_collar)return rows;PAL.Q=COLLARS[st.martin_collar_color]||COLLARS.red;PAL.J="#f5c542";
+ const i=rows.findIndex((r,y)=>y>=9&&r.startsWith("..DDWWW"));if(i<0||!rows[i+1])return rows;
+ const out=rows.slice();out[i]=out[i].replace(/W/g,"Q");const b=[...out[i+1]];if(b[7]!==".")b[7]="J";if(b[8]!==".")b[8]="J";out[i+1]=b.join("");return out}
+function martin(size,cls){return pixels(dressMartin(MARTIN),size,"martin "+(cls||""))}
 /* Martin sitting up on the doctor's desk: head, body and tail are separate pieces so the head can rub and the tail can wag */
 const CAT_BODY=["....DWWWWWWD....","...DWWWWWWWWD...","..DWWWGWWGWWWD..","..DWWWWGGWWWWD..","..DWWWWWWWWWWD..","..DWWDWWWWDWWD..","..DWWDWWWWDWWD..","..DWWWDDDDWWWD..","...DDDD..DDDD..."];
 const CAT_TAIL=["...DD...","..DWWD..","..DWGD..","...DWD..","...DWWD.","..DWGD..",".DWWD...","DWWD....","DWD.....","DD......"];
 function sittingMartin(size){const u=size/16,r=Math.round;
  const part=(rows,cls,left,top)=>{const e=pixels(rows,r(rows[0].length*u),"catpart "+cls);e.style.left=r(left*u)+"px";e.style.top=r(top*u)+"px";return e};
  const el=h("div",{class:"sitcat",role:"button",tabindex:"0",title:"Pet Martin",style:`width:${r(21*u)}px;height:${r(21*u)}px`,onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.click()}}},
-  part(CAT_TAIL,"cattail",12,11),part(CAT_BODY,"catbody",0,12),part(MARTIN,"cathead",0,0));
+  part(CAT_TAIL,"cattail",12,11),part(CAT_BODY,"catbody",0,12),part(dressMartin(MARTIN),"cathead",0,0));
  return el}
 const BACKGROUNDS=[["scene","World scene","linear-gradient(#6ec6ff,#d6f1ff 55%,#7cc46a 56%,#3f8f3a 75%,#5aa83f 76%)"],["waves","Waves","linear-gradient(170deg,transparent 55%,color-mix(in srgb,var(--accent) 55%,transparent) 56%),linear-gradient(160deg,var(--panel),transparent)"],
  ["aurora","Aurora","radial-gradient(circle at 25% 30%,color-mix(in srgb,var(--accent) 60%,transparent),transparent 55%),radial-gradient(circle at 75% 70%,color-mix(in srgb,var(--accent2) 55%,transparent),transparent 55%)"],
@@ -1063,12 +1276,12 @@ function themePicker(compact){
  draw();
  const again=()=>{if(box.isConnected){box.__seen=true;draw()}else if(box.__seen)document.removeEventListener("lp-theme",again)};
  document.addEventListener("lp-theme",again);return box}
-function avatarEl(id,size,cls){const a=AVATARS[id]||AVATARS.martin;return pixels(a.rows,size,"avatar "+(cls||""))}
+function avatarEl(id,size,cls){const a=AVATARS[id]||AVATARS.martin;return pixels(a.rows===MARTIN?dressMartin(MARTIN):a.rows,size,"avatar "+(cls||""))}
 
 const S={tab:"home",console:null,q:"",fav:false,sort:"title",lib:null,settings:null,room:null,online:null,lastNotice:null,profile:null,netcheck:null,netBusy:false};
-/* the tabs, in this order: Home, Library, Servers, Friends (always: it shows Join / Run your own until set up), TV mode, Setup.
-   TV mode is not a page: its tab opens TV mode over the app (it replaced the old Console mode page). */
-const PRIMARY=[["home","Home"],["library","Library"],["servers","Servers"],["tv","TV mode"],["setup","Setup"]];
+/* the tabs, in this order: Home, Library, Servers, Friends (always: it shows Join / Run your own until set up), Setup.
+   TV mode is not a page: the TV button in the middle of the footer opens it over the app. */
+const PRIMARY=[["home","Home"],["library","Library"],["servers","Servers"],["setup","Setup"]];      // TV mode lives in the footer
 function primaryTabs(){const i=PRIMARY.findIndex(([id])=>id==="servers")+1;return[...PRIMARY.slice(0,i),["friends","Friends"],...PRIMARY.slice(i)]}
 
 function renderNav(){const n=$("#nav");n.replaceChildren(...primaryTabs().map(([id,l])=>h("button",{class:S.tab===id?"on":"",onclick:()=>{if(id==="tv"){enterTvMode({gesture:true});return}S.tab=id;S.anchor=null;go()}},l+(id==="servers"&&S.room?" ●":"")+(id==="friends"&&S.friendsBadge?" ("+S.friendsBadge+")":""))));renderWho();renderLive()}
@@ -1094,8 +1307,8 @@ function startPage(){const st=S.settings||{};let p=st.start_page||"home";if(p===
 function menuDefs(){return[
  ["Account",[["Your account: name, picture, theme and background",()=>nav("profile")],["Preferences (look, home, overlay, controller)",()=>nav("preferences")],["Settings (library, privacy, server)",()=>nav("settings")],["Permissions: what goes online or changes this PC",()=>nav("privacy")],"-",["Update everything",updateEverything],["Check for updates",checkUpdates],"-",["Exit Legacy Player",quitApp]]],
  ["Games",[["Library",()=>{S.hiddenView=false;nav("library")}],["TV mode (F11)",()=>enterTvMode({gesture:true})],["Rescan my games",()=>rescan()],"-",["Hidden games",()=>{S.hiddenView=true;S.q="";nav("library")}]]],
- ["Configure",[["Display and video",()=>nav("display")],["Where and how games open",()=>nav("display","whereopen")],["Controllers",()=>nav("controllers")],["Saves and backups",()=>nav("saves")],["Storage by console",()=>nav("storage")],"-",["Emulators",()=>nav("emulators")],["Engines (get or update emulators)",()=>nav("engines")],["Steam and PC games",()=>pcManager()]]],
- ["Online",[...liveMenu(),["Servers: start, share, connect",()=>nav("servers")],["Server info and network test",()=>nav("servers","srvinfo")],["Rooms: host or join",()=>nav("servers","rooms")],...(S.friendsOn?[["Friends",()=>{S.friendTab="friends";nav("friends")}],["Inbox and messages",()=>{S.friendTab="inbox";nav("friends")}],["Friend requests",()=>{S.friendTab="requests";nav("friends")}],["Blocked players",()=>{S.friendTab="blocked";nav("friends")}]]:[["Friends (set up under Settings > Friends)",()=>nav("settings","friends")]])]],
+ ["Configure",[["Display and video",()=>nav("display")],["Controllers",()=>nav("controllers")],["Saves and backups",()=>nav("saves")],["Storage by console",()=>nav("storage")],"-",["Emulators",()=>nav("emulators")],["Engines (get or update emulators)",()=>nav("engines")],["Steam and PC games",()=>pcManager()]]],
+ ["Online",[...liveMenu(),["Servers: start, share, connect",()=>nav("servers")],["Server info and network test",()=>nav("servers","srvinfo")],["Rooms: host or join",()=>nav("servers","rooms")]]],
  ["Tools",[["Update everything",updateEverything],["Doctor's office (Setup)",()=>nav("setup")],["Engines",()=>nav("engines")],["Preview the overlay",()=>act(()=>api("overlay_open",{preview:true}))],["Dolphin memory probe",()=>nav("probe")],["Emulators",()=>nav("emulators")],["Scan this computer",()=>{nav("engines");setTimeout(()=>runScan().then(v=>{if(v)go()}),250)}],["Credits",()=>nav("credits")]]],
  ["Help",[["How it works",()=>nav("help")],["How save files work",()=>nav("help","saves")],["Privacy and permissions",()=>nav("privacy")],["Uninstall Legacy Player...",()=>retireClinic()]]]]}
 /* on a narrow window the menu bar scrolls sideways, so an open menu is placed just under the bar instead of inside it */
@@ -1104,7 +1317,18 @@ function closeMenus(){document.querySelectorAll(".menu.open").forEach(x=>x.class
 function buildMenubar(){const bar=$("#menubar");
  const menus=menuDefs().map(([name,items])=>{const m=h("div",{class:"menu"},h("button",{type:"button",onclick:e=>{e.stopPropagation();const was=m.classList.contains("open");closeMenus();if(!was){ddTop();m.classList.add("open")}},onmouseenter:()=>{if(document.querySelector(".menu.open")){closeMenus();m.classList.add("open")}}},name),
   h("div",{class:"dd",role:"menu"},...items.map(it=>it==="-"?h("hr"):h("button",{type:"button",role:"menuitem",onclick:()=>{closeMenus();it[1]()}},it[0]))));return m});
- bar.replaceChildren(...menus,h("div",{class:"grow"}),whoMenu());renderWho()}
+ bar.replaceChildren(...menus,h("div",{class:"grow"}),bellMenu(),whoMenu());renderWho()}
+/* ---------- sections that fold away; which are open is remembered (setting ui_folds) ---------- */
+const FOLDS={};let foldsRead=false,foldT=null;
+function foldsLoad(){if(foldsRead||!S.settings)return;foldsRead=true;try{Object.assign(FOLDS,JSON.parse(S.settings.ui_folds||"{}"))}catch(e){}}
+function foldSave(){clearTimeout(foldT);foldT=setTimeout(()=>{const v=JSON.stringify(FOLDS).slice(0,4000);if(S.settings)S.settings.ui_folds=v;api("settings",{key:"ui_folds",value:v}).catch(()=>{})},400)}
+function foldOpen(key,dflt){foldsLoad();return key in FOLDS?!!FOLDS[key]:dflt}
+function fold(key,title,body,o={}){const open0=foldOpen(key,o.open!==false);
+ const content=h("div",{class:"foldbody"});let built=false;const build=()=>{if(built)return;built=true;const b=typeof body==="function"?body():body;if(b)content.append(...[].concat(b).filter(Boolean))};
+ const box=h("section",{class:"fold"+(open0?" open":"")+(o.cls?" "+o.cls:"")});
+ const head=h("button",{type:"button",class:"foldhead","aria-expanded":String(open0),onclick:e=>{e.stopPropagation();const on=!box.classList.contains("open");box.classList.toggle("open",on);head.setAttribute("aria-expanded",String(on));if(on)build();FOLDS[key]=on;foldSave()}},
+  o.icon?h("span",{class:"foldic","aria-hidden":"true"},o.icon):null,h("span",{class:"foldt"},title,o.desc?h("span",{class:"foldd"},o.desc):null),h("span",{class:"chev","aria-hidden":"true"},"▾"));
+ if(open0)build();box.append(head,content);return box}
 function whoMenu(){
  const box=h("div",{class:"menu right"});const codeRow=h("div",{class:"small",style:"padding:6px 12px;display:none"});
  const showCode=async(code)=>{codeRow.style.display="block";codeRow.replaceChildren(h("span",{class:"code small"},code)," ",h("button",{type:"button",class:"btn small",onclick:e=>{e.stopPropagation();copyText(code)}},"Copy"))};
@@ -1114,15 +1338,39 @@ function whoMenu(){
   const c=await api("server_code",{refresh:false}).catch(()=>null);S.fastBusy=false;
   if(c&&c.code)showCode(c.code);else codeRow.textContent=(c&&c.error)||"The server started, but there is no code yet.";stopShow(true)};
  /* Stop server sits next to Fast start, only while your server is running (checked each time the menu opens) */
- const stopItem=h("button",{type:"button",role:"menuitem",style:"display:none",onclick:async()=>{closeMenus();if(await stopMyServer()){codeRow.style.display="none";stopShow(false);if(S.tab==="servers")go()}}},"Stop server");
+ const stopItem=h("button",{type:"button",role:"menuitem",style:"display:none",onclick:async()=>{closeMenus();if(await stopMyServer()){codeRow.style.display="none";stopShow(false);if(S.tab==="servers")go()}}},"🛑 Stop server");
  const stopShow=on=>{stopItem.style.display=on?"":"none"};
- box.append(h("button",{type:"button",class:"who",id:"who",title:"Your profile and quick actions",onclick:e=>{e.stopPropagation();const was=box.classList.contains("open");closeMenus();if(!was){ddTop();box.classList.add("open");api("server_activity").then(a=>stopShow(!!(a&&a.online))).catch(()=>{})}}}),
-  h("div",{class:"dd",role:"menu",onclick:e=>e.stopPropagation()},
-   h("button",{type:"button",role:"menuitem",onclick:()=>{closeMenus();nav("profile")}},"Edit profile"),
-   h("button",{type:"button",role:"menuitem",onclick:fast},"Fast start server"),stopItem,codeRow,h("hr"),
-   h("div",{class:"small muted",style:"padding:4px 12px"},"Theme"),h("div",{style:"padding:2px 12px 8px;max-width:330px;white-space:normal"},themePicker(true)),h("div",{class:"small muted",style:"padding:4px 12px"},"Background"),h("div",{style:"padding:2px 12px 8px"},backgroundPicker(true)),h("hr"),
-   h("button",{type:"button",role:"menuitem",onclick:()=>{closeMenus();quitApp()}},"Exit Legacy Player")));
+ const card=h("div",{class:"pcard"});
+ const drawCard=async()=>{const p=S.profile||{alias:"Player",avatar:"martin",player:"Player"};
+  const st=h("span",{class:"pst"},h("span",{class:"pdot"}),"Offline");
+  const codeBox=h("div",{class:"pcode"});
+  card.replaceChildren(h("div",{class:"pav"},avatarEl(p.avatar,48)),h("div",{class:"pinfo"},h("div",{class:"pname"},p.player||p.alias),st,codeBox));
+  if(!S.friendsOn){st.lastChild.textContent="Friends not set up";return}
+  const r=await api("friends",{action:"cached"}).catch(()=>null);const me=r&&r.inbox&&r.inbox.me;
+  if(me){st.classList.add("on");st.lastChild.textContent="Online to friends"}
+  if(me&&me.code)codeBox.replaceChildren(friendCodeChip(me.code,true))};
+ const martinBox=()=>{const st=S.settings||{};const wrap=h("div",{class:"collarbox"});
+  const set=async(k,v)=>{st[k]=v;await api("settings",{key:k,value:v}).catch(()=>{});renderWho();$("#logomartin").replaceChildren(martin(34));draw()};
+  const draw=()=>{wrap.replaceChildren(h("div",{class:"collarprev"},martin(56)),
+   h("div",{},h("label",{class:"tog"},h("input",{type:"checkbox",checked:!!st.martin_collar,onchange:e=>set("martin_collar",e.target.checked)}),h("span",{},"Collar on")),
+    h("div",{class:"swatches",role:"radiogroup","aria-label":"Collar colour"},...Object.entries(COLLARS).map(([k,c])=>h("button",{type:"button",class:"sw"+((st.martin_collar_color||"red")===k?" on":""),role:"radio","aria-checked":String((st.martin_collar_color||"red")===k),title:k[0].toUpperCase()+k.slice(1),style:"background:"+c,onclick:()=>{if(!st.martin_collar)st.martin_collar=true,api("settings",{key:"martin_collar",value:true}).catch(()=>{});set("martin_collar_color",k)}})))))};
+  draw();return wrap};
+ const item=(icon,label,fn)=>h("button",{type:"button",role:"menuitem",onclick:()=>{closeMenus();fn()}},h("span",{class:"mic","aria-hidden":"true"},icon),label);
+ box.append(h("button",{type:"button",class:"who",id:"who",title:"Your profile, look and quick actions",onclick:e=>{e.stopPropagation();const was=box.classList.contains("open");closeMenus();if(!was){ddTop();box.classList.add("open");drawCard();api("server_activity").then(a=>stopShow(!!(a&&a.online))).catch(()=>{})}}}),
+  h("div",{class:"dd pmenu",role:"menu",onclick:e=>e.stopPropagation()},card,
+   h("div",{class:"pgrid"},item("✏️","Edit profile",()=>nav("profile")),item("👥","Friends",()=>nav("friends")),item("🎨","Preferences",()=>nav("preferences")),item("🛠️","Settings",()=>nav("settings"))),
+   h("hr"),item("⚡","Fast start server",fast),stopItem,codeRow,h("hr"),
+   fold("menu.theme","Theme",()=>h("div",{style:"padding:2px 4px 8px;white-space:normal"},themePicker(true)),{icon:"🌈",open:false,cls:"mfold"}),
+   fold("menu.background","Background",()=>h("div",{style:"padding:2px 4px 8px"},backgroundPicker(true)),{icon:"🏞️",open:false,cls:"mfold"}),
+   fold("menu.martin","Martin",martinBox,{icon:"🐱",open:false,cls:"mfold"}),h("hr"),
+   item("🚪","Exit Legacy Player",quitApp)));
  return box}
+/* a friend code that stays hidden until the eye is clicked; then it shows with a copy button */
+function friendCodeChip(code,label){const box=h("span",{class:"fcode"});let shown=false;
+ const draw=()=>{box.replaceChildren(shown?h("span",{class:"code small"},code):null,shown?h("button",{type:"button",class:"iconbtn",title:"Copy friend code","aria-label":"Copy friend code",onclick:e=>{e.stopPropagation();copyText(code)}},"📋"):null,
+  h("button",{type:"button",class:"iconbtn",title:shown?"Hide friend code":"Unhide friend code","aria-label":shown?"Hide friend code":"Unhide friend code",onclick:e=>{e.stopPropagation();shown=!shown;draw()}},shown?"🙈":"👁"),
+  shown||!label?null:h("span",{class:"small muted"},"Friend code"))};
+ draw();return box}
 document.addEventListener("click",closeMenus);document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenus()});
 async function checkUpdates(){let r=await act(()=>api("check_update"));if(!r)return;
  if(r.ok===false||r.state==="problem"){toast(r.message,"warn");return}
@@ -1712,13 +1960,13 @@ async function viewHome(m){
  const resume=d.recent[0];
  const cta=[resume?h("button",{class:"btn primary",onclick:()=>openGame(resume.id)},"Continue: "+resume.title):null,
   h("button",{class:"btn "+(resume?"":"primary"),onclick:()=>nav("library")},"Browse my games")];
- cta.push(tvEnterBtn());
  const code=h("input",{type:"text",placeholder:"Enter a code to play together","aria-label":"Server or invite code",style:"width:min(250px,100%)",onkeydown:e=>{if(e.key==="Enter")go1.click()}});
  const go1=h("button",{class:"btn good",onclick:()=>getStarted(code.value,joinBox)},"Get started");
  const joinBox=h("div",{class:"joinbox"});
  const dr=await api("doctor");
  m.append(h("div",{class:"hero"},martin(150),h("div",{class:"grow"},
-   pixelTitle("Welcome back, "+d.alias,{tag:"h1"}),
+   h("div",{class:"welcomerow"},pixelTitle("Welcome back, "+d.alias,{tag:"h1"}),
+    h("button",{type:"button",class:"tvbtn tvbig tvhero",title:"Enter TV mode","aria-label":"Enter TV mode",onclick:()=>enterTvMode({gesture:true})},h("span",{class:"tvicon","aria-hidden":"true"},h("span",{class:"tvscr"})))),
    h("p",{},d.games_total?d.games_total+(d.games_total===1?" game, ":" games, ")+d.consoles_ready+" of "+d.consoles_total+" console"+(d.consoles_total===1?"":"s")+" ready to play.":"Point me at your games folder and I'll line everything up."),
    h("div",{class:"row",style:"margin-top:12px"},...cta),h("div",{class:"row",style:"margin-top:8px"},code,go1),
    h("div",{class:"pstat"},
@@ -1729,7 +1977,7 @@ async function viewHome(m){
  m.append(joinBox);
  const cards=[["One home for every console","NES to PS3 in a single place. Legacy Player opens the right emulator for each game, the way a console picks the right disc.","#3b6bff","#7a5cff",AVATARS.controller],
   ["Your games stay yours","It only reads your folders. Nothing is copied or sent anywhere, no games or BIOS files are included, and a game is only removed when you choose Uninstall and confirm.","#0aa57a","#2bd1b0",AVATARS.gem],
-  ["Play together, privately","Run a small server on your own computer, share a short code with friends and play in a room. Matches go through an encrypted relay by default. The code holds your address, so give it only to people you trust.","#d9468f","#ff8a5c",AVATARS.rocket],
+  ["Play together, privately","Run a small server on your own computer, share a short code with friends and play in a room. Matches go through an encrypted relay, so no player ever sees another player's address.","#d9468f","#ff8a5c",AVATARS.rocket],
   ["Made to feel like a console","Plug in a pad, map it once and drive everything from the couch in TV mode. Your saves are backed up for you.","#7b4dff","#4fc3ff",AVATARS.star]];
  m.append(h("div",{class:"row",style:"margin-top:18px"},h("h3",{style:"margin:0"},"What Legacy Player is"),h("button",{type:"button",class:"seeissue",title:"Tell the people who make Legacy Player about a problem or an idea",onclick:reportProblem},"See an issue or a problem?")),
   h("div",{class:"flashes",style:"margin-top:10px"},...cards.map(([t,x,a,b,av])=>h("div",{class:"flash",style:`--c1:${a};--c2:${b}`},pixels(av.rows,40),h("h3",{},t),h("p",{},x)))));
@@ -1785,6 +2033,11 @@ function doctorRows(mood){const r=DOC_BASE.slice();
 async function scanEverything(refresh){
  if(!await ask("Scan everything? I will read your games folders again, make the save folders, and look through this computer for emulators and BIOS files. It reads names only, changes nothing, sends nothing and uses no internet.","Scan everything"))return;
  docWork(true,"scan");try{await act(()=>api("scan_everything"));await runScan(true)}finally{docWork(false)}refresh()}
+/* the doctor's bubble picks a smaller size for long lines, so three lines always fit inside it */
+const SAYFIT=new MutationObserver(list=>{for(const m of list){const el=m.target.nodeType===1?m.target:m.target.parentElement;if(!el||!el.classList||!el.classList.contains("docsay"))continue;
+ const n=(el.textContent||"").length;el.classList.toggle("long",n>110&&n<=200);el.classList.toggle("vlong",n>200)}});
+document.addEventListener("DOMContentLoaded",()=>{});
+function watchSay(el){try{SAYFIT.observe(el,{childList:true,characterData:true,subtree:true})}catch(e){}return el}
 function doctorSay(dr){if(!dr.last_scan)return "New here? Come in: I'll scan your computer for you.";const cheers=["Let's play!","Ready, player one!","Game on!","So many games!","Press start!","Pick something!"];
  return{happy:cheers[Math.floor(Date.now()/60000)%cheers.length],worried:"Almost there! A few things to sort.",sad:dr.games?"Let's find you an emulator!":"Show me your games!"}[dr.mood]}
 /* Home shows only the doctor's door; the doctor himself lives in his office on the Setup page */
@@ -1793,15 +2046,59 @@ function doctorDoor(dr){const n=dr.issues.filter(i=>!i.dismissed).length;
   h("div",{style:"flex:1;min-width:0"},h("div",{class:"retro"},h("div",{class:"hd"},doctorSay(dr)),h("div",{class:n?"w":""},"Check-up: "+(n?n+" thing"+(n>1?"s":"")+" to look at":"all clear")),h("div",{},"PC scanned: "+ago(dr.last_scan))),
    h("button",{class:"btn primary",style:"margin:10px 3px 0;width:calc(100% - 6px)",onclick:()=>{S.autoVisit=true;nav("setup")}},"Visit the doctor's office"),h("button",{class:"btn",style:"margin:8px 3px 0;width:calc(100% - 6px)",title:"Updates the app and its emulators, then lists what is still needed",onclick:updateEverything},"Update everything"))))}
 /* Home: each emulator is a little character card that wakes up when you hover it */
+
+/* ================= console icons: a few pixel shapes, coloured per console (A body, S screen or lid, K dark parts,
+   R accent buttons, D outline) ================= */
+const CICON_SHAPES={
+ pad:["..DDDDDDDDDD..",".DAAAAAAAAAAD.","DAKAAAAAAAARAD","DKKKAAAAAARARD","DAKAAAKKAAARAD",".DAAADDDDAAAD.","..DDD....DDD.."],
+ tall:[".DDDDDDDD.","DAAAAAAAAD","DASSSSSSAD","DASSSSSSAD","DASSSSSSAD","DAAAAAAAAD","DAKAAAARAD","DKKKAARAAD","DAKAAAAAAD","DAAAAKKAAD",".DDDDDDDD."],
+ wide:[".DDDDDDDDDDDD.","DAAASSSSSSAAAD","DAKASSSSSSARAD","DKKKSSSSSSRARD","DAKASSSSSSAAAD",".DDDDDDDDDDDD."],
+ clam:[".DDDDDDDD.","DASSSSSSAD","DASSSSSSAD","DAAAAAAAAD",".DDDDDDDD.","DAAAAAAAAD","DKASSSSARD","KKKSSSSRAR","DKASSSSARD",".DDDDDDDD."],
+ cube:["..DDDDDDD..",".DAAAAAAAD.","DAAAAAAAAAD","DAAASSSAAAD","DAASSKSSAAD","DAAASSSAAAD","DAAAAAAAAAD","DAAAAAAARAD",".DDDDDDDDD."],
+ disc:[".DDDDDDDDDDDD.","DAAAAAAAAAAAAD","DASSSSSAAAAAAD","DSSSKSSSAAAAAD","DASSSSSAAARRAD","DAAAAAAAAAAAAD","DKKAAAAAAAAKKD",".DDDDDDDDDDDD."],
+ slim:[".DDDD.","DAAAAD","DASSAD","DAAAAD","DAAAAD","DAKKAD","DAAAAD","DAAAAD","DAAAAD","DAARAD",".DDDD."],
+ stick:["....DD....","...DRRD...","...DRRD...","....DD....","....DK....","....DK....",".DDDDDDDD.","DAAAAAARAD","DKKKKKKKKD",".DDDDDDDD."],
+ pc:[".DDDDDDDDDD.","DSSSSSSSSSSD","DSSSSSSSSSSD","DSSSSSSSSSSD","DSSSSSSSSSSD",".DDDDDDDDDD.","....DAAD....","..DDDDDDDD.."]};
+const CICONS={atari:["stick","#8b5a2b","#2a2a2a","#1b1b1b","#e5484d"],nes:["pad","#c9c9c9","#333","#2a2a2a","#e5484d"],snes:["pad","#cfcde0","#555","#4b3f8f","#8f7cff"],
+ genesis:["pad","#2a2a2a","#555","#111","#e5484d"],gb:["tall","#c9cbb6","#8bac0f","#2a2a2a","#a32c6b"],gbc:["tall","#7a4fd9","#9bbc0f","#2a2a2a","#ffd23f"],
+ gba:["wide","#5b3fbf","#a6c8ff","#2a2a2a","#c9c9c9"],ps1:["disc","#c4c4c4","#9a9a9a","#555","#3be0a8"],n64:["pad","#5a5a5a","#888","#2a2a2a","#ffd23f"],
+ gamecube:["cube","#5b4fc7","#3a2f8f","#2a2a2a","#ffd23f"],ps2:["disc","#2b2b3a","#3d5afe","#111","#4f8cff"],xbox:["disc","#2b2b2b","#1fa44a","#111","#3be06a"],
+ ds:["clam","#c9c9d6","#a6c8ff","#555","#5b7cff"],psp:["wide","#1d1d24","#5b7cff","#444","#c9c9c9"],wii:["slim","#f2f2f6","#7fc8ff","#bbb","#3ab0ff"],
+ x360:["disc","#e9e9ee","#6fd36b","#999","#2fae5b"],"3ds":["clam","#2b4fbf","#a6c8ff","#222","#e5484d"],ps3:["disc","#18181e","#555","#000","#c9c9c9"],pc:["pc","#3a4058","#4f8cff","#222","#3be0a8"]};
+const CONSOLE_BY_NAME={"atari":"atari","nes":"nes","snes":"snes","genesis / mega drive":"genesis","genesis":"genesis","game boy":"gb","game boy color":"gbc","game boy advance":"gba","playstation":"ps1","nintendo 64":"n64","gamecube":"gamecube","playstation 2":"ps2","xbox":"xbox","nintendo ds":"ds","psp":"psp","wii":"wii","xbox 360":"x360","nintendo 3ds":"3ds","playstation 3":"ps3","pc games (steam / epic)":"pc","pc":"pc"};
+function consoleId(x){if(!x)return"";const k=String(x).toLowerCase().trim();return CICONS[k]?k:(CONSOLE_BY_NAME[k]||"")}
+function consoleIcon(x,size,cls){const id=consoleId(x);
+ try{if(id&&typeof conInfo==="function"&&conInfo(id).tpl)return h("span",{class:"cicon "+(cls||""),"aria-hidden":"true"},conSprite(id,size,"",0.75))}catch(e){}
+ const def=CICONS[id]||CICONS.pc,rows=CICON_SHAPES[def[0]],col={A:def[1],S:def[2],K:def[3],R:def[4],D:"#14172a"};
+ const w=rows[0].length,hh=rows.length;let r="";rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(col[c])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${col[c]}"/>`}));
+ const sc=size/Math.max(w,hh);const el=h("span",{class:"cicon "+(cls||""),"aria-hidden":"true"});
+ el.innerHTML=`<svg viewBox="0 0 ${w} ${hh}" width="${Math.round(w*sc)}" height="${Math.round(hh*sc)}" shape-rendering="crispEdges">${r}</svg>`;return el}
+
+/* ================= Martin licking his paws: fills any empty spot in a row of cards ================= */
+const MARTIN_LICK=(()=>{const base=MARTIN.slice(0,11);return[
+ [...base,"..DDWWWWWWWWDD..","....DDDWWD......","......DWWD......","......DDDD......"],
+ [...base.map((r,y)=>y===10?".DWWWWWDPPWWWWD.":r),"..DDWWWPPWWWDD..","....DDDWWD......","......DWWD......","......DDDD......"]]})();
+function lickingMartin(size){const a=pixels(dressMartin(MARTIN_LICK[0]),size,"lk1"),b=pixels(dressMartin(MARTIN_LICK[1]),size,"lk2");return h("span",{class:"lick","aria-hidden":"true"},a,b)}
+
+/* ================= a strip of cards that drifts left to right forever (pauses under the mouse or focus). Short lists
+   are topped up with Martin licking his paws so the strip never shows an empty gap. ================= */
+function driftStrip(items,{min=8,speed=4,label="Cards"}={}){
+ const fill=[];while(items.length+fill.length<min)fill.push(h("div",{class:"dcard martin"},lickingMartin(30),h("div",{class:"dl"},h("b",{},"Martin"),h("span",{},"busy licking his paws"))));
+ const all=[...items,...fill];
+ /* two copies side by side: the track slides by exactly one copy, so it loops without a jump */
+ const copy=n=>all.map(el=>{const c=n?el.cloneNode(true):el;if(n){c.setAttribute("aria-hidden","true");c.tabIndex=-1;c.querySelectorAll("button,a").forEach(b=>b.tabIndex=-1);
+   if(el.__go)c.onclick=el.__go}return c});
+ const track=h("div",{class:"dtrack",style:`--dur:${Math.max(20,all.length*speed)}s`},...copy(0),...copy(1));
+ return h("div",{class:"drift",role:"region","aria-label":label},track)}
+function emuCard(c,n){const first=(c.consoles||[])[0];const go=()=>nav("emulators");
+ const el=h("button",{type:"button",class:"dcard",title:"Open "+c.name+" settings",onclick:go},consoleIcon(first,36),
+  h("div",{class:"dl"},h("b",{},c.name),h("span",{},(c.consoles||[]).slice(0,3).join(" · ")+(c.consoles&&c.consoles.length>3?" +"+(c.consoles.length-3):"")+(c.games?" · "+c.games+" games":" · standing by"))));
+ el.__go=go;return el}
 function emulatorStrip(dr,d){const cards=dr.emulator_cards||[];const av=[AVATARS.controller,AVATARS.gem,AVATARS.rocket,AVATARS.star,AVATARS.robot,AVATARS.ghost];
  const head=h("div",{class:"row",style:"margin-bottom:10px"},h("h3",{class:"grow",style:"margin:0"},"Your emulators",h("span",{class:"badge good",style:"margin-left:10px"},cards.length+" ready")),
   h("button",{class:"btn",onclick:()=>nav("emulators")},"Manage"),h("button",{class:"btn primary",onclick:()=>nav("engines")},"Find more"));
  if(!cards.length)return h("div",{class:"card",style:"margin-top:10px"},head,h("div",{class:"ecard empty"},pixels(AVATARS.ghost.rows,44),h("div",{class:"en"},"It's quiet in here"),h("p",{class:"small"},"No emulators found yet. Scan this computer and I'll round them up."),h("button",{class:"btn primary",onclick:()=>nav("setup")},"Ask the doctor")));
- return h("div",{class:"card",style:"margin-top:10px"},head,h("div",{class:"estrip"},...cards.map((c,n)=>{const g=GRADS[n%GRADS.length];
-  return h("button",{type:"button",class:"emini",style:`--c1:${g[0]};--c2:${g[1]};--d:${(n*0.35).toFixed(2)}s`,title:"Open "+c.name+" settings",onclick:()=>nav("emulators")},
-   h("span",{class:"alive"}),pixels(av[n%av.length].rows,46,"eicon"),h("b",{},c.name),
-   h("span",{class:"small"},c.games?"Plays "+c.games+" of your games":"Standing by"),
-   h("span",{class:"chips",style:"margin:4px 0 0"},...(c.consoles.length?c.consoles.slice(0,3).map(x=>h("span",{class:"chip",style:"cursor:inherit;font-size:.7rem;padding:2px 8px"},x)):[])))}))) }
+ return h("div",{class:"card",style:"margin-top:10px"},head,driftStrip(cards.map(emuCard),{label:"Your emulators"})) }
 function doctorCard(dr,opts){opts=opts||{};
  const box=h("div",{class:"doc"+(opts.office?" inoffice":"")});
  const refresh=async()=>{const x=await api("doctor");S.doc=x;draw(x)};
@@ -1824,13 +2121,60 @@ function doctorCard(dr,opts){opts=opts||{};
 
 /* ---------- Storage by console ---------- */
 async function viewStorage(m){
- const d=await api("storage");const max=Math.max(1,...d.consoles.map(c=>c.bytes));
- m.append(h("h2",{},"Storage by console"),h("div",{class:"why"},"How much space the games in your library folders take, console by console. Legacy Player only measures the files; it only removes a game if you choose Uninstall."),
-  h("div",{class:"card"},h("div",{class:"row"},h("h3",{class:"grow",style:"margin:0"},fmtBytes(d.total_bytes)+" across "+d.total_games+" game"+(d.total_games===1?"":"s")),d.free_bytes!=null?h("span",{class:"badge"},fmtBytes(d.free_bytes)+" free on that drive"):null),
-   d.consoles.length?h("table",{style:"margin-top:10px"},h("thead",{},h("tr",{},h("th",{},"Console"),h("th",{},"Games"),h("th",{style:"width:45%"},"Size"),h("th",{},""))),
-    h("tbody",{},...d.consoles.map(c=>h("tr",{},h("td",{},c.name),h("td",{},String(c.count)),h("td",{},h("div",{class:"bar"},h("i",{style:"width:"+Math.max(2,Math.round(c.bytes/max*100))+"%"}))),h("td",{},h("b",{},fmtBytes(c.bytes)))))))
-   :emptyBox({title:"No games to measure yet",text:["Once Legacy Player knows where your games are, this page shows how much room each console takes and how much is left on that drive."],
-     actions:[["Add your games folder…",addGamesFolder,true],["Scan this computer",()=>nav("engines")]]}))) }
+ const d=await api("storage");
+ m.append(h("h2",{},"Storage"),h("div",{class:"why"},"How much room your games take: overall, on each drive, per console or game by game. Click a drive or a console to look inside it. Legacy Player only measures; it removes a game only when you choose Uninstall."));
+ if(!d.total_games){m.append(h("div",{class:"card"},emptyBox({title:"No games to measure yet",text:["Once Legacy Player knows where your games are, this page shows how much room each console takes and how much is left on each drive."],
+  actions:[["Add your games folder…",addGamesFolder,true],["Scan this computer",()=>nav("engines")]]})));return}
+ const st=S.store=S.store||{view:"overall",sort:"big",drive:null,console:null,q:""};
+ const body=h("div",{});
+ const SORTS=[["big","Largest first"],["small","Smallest first"],["name","Name A–Z"],["count","Most games"]];
+ const sorter=(a,b)=>st.sort==="small"?a.bytes-b.bytes:st.sort==="name"?String(a.name||a.title||a.drive).localeCompare(String(b.name||b.title||b.drive)):st.sort==="count"?(b.count||0)-(a.count||0):b.bytes-a.bytes;
+ const tabs=[["overall","📊","Overall"],["drives","💽","By drive"],["consoles","🎮","By console"],["games","🗂️","Game by game"]];
+ const head=h("div",{class:"storehead"},h("div",{class:"stabs",role:"tablist"},...tabs.map(([id,ic,l])=>h("button",{type:"button",role:"tab","aria-selected":String(st.view===id),class:"stab"+(st.view===id?" on":""),onclick:()=>{st.view=id;st.drive=null;st.console=null;draw()}},h("span",{"aria-hidden":"true"},ic),l))),
+  h("div",{class:"grow"}),h("input",{type:"search",placeholder:"Find a game or console",value:st.q,"aria-label":"Find a game or console",style:"width:220px",oninput:e=>{st.q=e.target.value;draw(true)}}),
+  h("select",{"aria-label":"Sort",onchange:e=>{st.sort=e.target.value;draw()}},...SORTS.map(([v,l])=>h("option",{value:v,selected:st.sort===v},l))));
+ const bar=(part,total,cls)=>h("div",{class:"sbar "+(cls||"")},h("i",{style:"width:"+(total?Math.max(1,Math.min(100,part/total*100)):0).toFixed(1)+"%"}));
+ const crumb=(...parts)=>h("div",{class:"crumbs"},...parts.flatMap((p,i)=>[i?h("span",{class:"muted"}," › "):null,p[1]?h("button",{type:"button",class:"linkbtn",onclick:p[1]},p[0]):h("b",{},p[0])]));
+ const match=x=>!st.q||String(x.title||x.name||"").toLowerCase().includes(st.q.toLowerCase())||String(x.console_name||"").toLowerCase().includes(st.q.toLowerCase());
+ const gameRows=list=>list.length?h("table",{class:"stable"},h("thead",{},h("tr",{},h("th",{},"Game"),h("th",{},"Console"),h("th",{},"Drive"),h("th",{style:"width:24%"},"Size"),h("th",{},""))),
+  h("tbody",{},...list.slice(0,400).map(g=>h("tr",{},h("td",{},h("button",{type:"button",class:"linkbtn",title:g.path,onclick:()=>openGame(g.id)},g.title)),h("td",{},h("span",{class:"engcon"},consoleIcon(g.console,16),g.console_name)),
+   h("td",{class:"small"},g.drive),h("td",{},h("div",{class:"row",style:"gap:8px;flex-wrap:nowrap"},bar(g.bytes,list[0]?Math.max(...list.map(x=>x.bytes)):1),h("b",{class:"small",style:"white-space:nowrap"},fmtBytes(g.bytes)))),
+   h("td",{},h("button",{type:"button",class:"btn small",title:"Open the folder with this game selected",onclick:()=>act(()=>api("game_files",{id:g.id}))},"📂 Show in folder"))))),
+  list.length>400?h("tr",{},h("td",{colspan:5,class:"small muted"},"Showing the first 400 of "+list.length+". Search to narrow it down.")):null):h("p",{class:"muted small"},"Nothing matches.");
+ const consoleRows=(list,total,onPick)=>h("div",{class:"slist"},...list.filter(match).sort(sorter).map(c=>h("button",{type:"button",class:"srow",onclick:()=>onPick(c)},consoleIcon(c.id,26),
+  h("div",{class:"srt"},h("b",{},c.name),h("span",{},c.count+" game"+(c.count===1?"":"s"))),bar(c.bytes,total),h("b",{class:"ssize"},fmtBytes(c.bytes)),h("span",{class:"chev2","aria-hidden":"true"},"›"))));
+ const draw=(keepFocus)=>{const f=keepFocus&&document.activeElement;let out;
+  if(st.view==="overall"){
+   const big=d.games.slice(0,5);
+   out=h("div",{},h("div",{class:"card"},h("div",{class:"row"},h("h3",{class:"grow",style:"margin:0"},fmtBytes(d.total_bytes)+" across "+d.total_games+" game"+(d.total_games===1?"":"s")),h("span",{class:"badge"},d.drives.length+" drive"+(d.drives.length===1?"":"s"))),
+     h("div",{class:"sstack",style:"margin-top:12px"},...d.consoles.slice().sort((a,b)=>b.bytes-a.bytes).map((c,i)=>h("i",{title:c.name+": "+fmtBytes(c.bytes),style:`flex:${Math.max(c.bytes,1)};background:${GRADS[i%GRADS.length][0]}`}))),
+     h("div",{class:"slegend"},...d.consoles.slice(0,8).map((c,i)=>h("span",{},h("i",{style:"background:"+GRADS[i%GRADS.length][0]}),c.name+" "+fmtBytes(c.bytes))))),
+    h("div",{class:"sgrid"},h("div",{class:"card"},h("h3",{style:"margin-top:0"},"💽 Drives"),...d.drives.map(dv=>h("button",{type:"button",class:"srow",onclick:()=>{st.view="drives";st.drive=dv.drive;draw()}},h("span",{class:"drv","aria-hidden":"true"},"💽"),
+      h("div",{class:"srt"},h("b",{},dv.drive),h("span",{},dv.free!=null?fmtBytes(dv.free)+" free of "+fmtBytes(dv.total):"size unknown")),bar(dv.used||dv.bytes,dv.total||dv.bytes,"drive"),h("b",{class:"ssize"},fmtBytes(dv.bytes)),h("span",{class:"chev2"},"›")))),
+     h("div",{class:"card"},h("h3",{style:"margin-top:0"},"🏋️ Biggest games"),...big.map(g=>h("div",{class:"srow static"},consoleIcon(g.console,22),h("div",{class:"srt"},h("b",{},g.title),h("span",{},g.console_name+" · "+g.drive)),h("b",{class:"ssize"},fmtBytes(g.bytes)),
+      h("button",{type:"button",class:"iconbtn",title:"Show in folder","aria-label":"Show "+g.title+" in its folder",onclick:()=>act(()=>api("game_files",{id:g.id}))},"📂"))),h("button",{type:"button",class:"btn small",onclick:()=>{st.view="games";draw()}},"See every game"))))}
+  else if(st.view==="drives"){
+   const dv=d.drives.find(x=>x.drive===st.drive);
+   if(!dv)out=h("div",{class:"card"},...d.drives.slice().sort(sorter).map(x=>h("button",{type:"button",class:"srow",onclick:()=>{st.drive=x.drive;draw()}},h("span",{class:"drv"},"💽"),
+     h("div",{class:"srt"},h("b",{},x.drive),h("span",{},x.count+" games · "+(x.free!=null?fmtBytes(x.free)+" free of "+fmtBytes(x.total):"size unknown"))),
+     h("div",{class:"dusage"},x.total?h("div",{class:"sstack"},h("i",{title:"Your games",style:`flex:${x.bytes};background:var(--accent,#7a5cff)`}),h("i",{title:"Everything else",style:`flex:${Math.max(0,(x.used||0)-x.bytes)};background:#7c819655`}),h("i",{title:"Free",style:`flex:${x.free||0};background:transparent`})):null),
+     h("b",{class:"ssize"},fmtBytes(x.bytes)),h("span",{class:"chev2"},"›"))));
+   else{const games=d.games.filter(g=>g.drive===dv.drive&&(!st.console||g.console===st.console)&&match(g)).sort(sorter);
+    out=h("div",{},crumb(["All drives",()=>{st.drive=null;st.console=null;draw()}],[dv.drive,st.console?()=>{st.console=null;draw()}:null],...(st.console?[[(dv.consoles.find(c=>c.id===st.console)||{}).name||st.console]]:[])),
+     h("div",{class:"card"},h("div",{class:"row"},h("h3",{class:"grow",style:"margin:0"},"💽 "+dv.drive),dv.free!=null?h("span",{class:"badge"},fmtBytes(dv.free)+" free of "+fmtBytes(dv.total)):null),
+      dv.total?h("div",{class:"sstack",style:"margin:10px 0"},h("i",{style:`flex:${dv.bytes};background:var(--accent,#7a5cff)`}),h("i",{style:`flex:${Math.max(0,(dv.used||0)-dv.bytes)};background:#7c819655`}),h("i",{style:`flex:${dv.free||0};background:transparent`})):null,
+      h("div",{class:"slegend"},h("span",{},h("i",{style:"background:var(--accent,#7a5cff)"}),"Your games "+fmtBytes(dv.bytes)),dv.used!=null?h("span",{},h("i",{style:"background:#7c819655"}),"Everything else "+fmtBytes(Math.max(0,dv.used-dv.bytes))):null,dv.free!=null?h("span",{},h("i",{style:"border:1px solid var(--line)"}),"Free "+fmtBytes(dv.free)):null),
+      st.console?null:consoleRows(dv.consoles,dv.bytes,c=>{st.console=c.id;draw()})),
+     h("div",{class:"card"},gameRows(games)))}}
+  else if(st.view==="consoles"){
+   if(!st.console)out=h("div",{class:"card"},consoleRows(d.consoles,d.total_bytes,c=>{st.console=c.id;draw()}));
+   else{const c=d.consoles.find(x=>x.id===st.console)||{name:st.console};const games=d.games.filter(g=>g.console===st.console&&match(g)).sort(sorter);
+    out=h("div",{},crumb(["All consoles",()=>{st.console=null;draw()}],[c.name]),h("div",{class:"card"},gameRows(games)))}}
+  else out=h("div",{class:"card"},gameRows(d.games.filter(match).sort(sorter)));
+  body.replaceChildren(out);
+  head.querySelectorAll(".stab").forEach(b=>{const on=b.textContent.includes(tabs.find(t=>t[0]===st.view)[2]);b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
+  if(f&&f.isConnected)f.focus()};
+ m.append(head,body);draw()}
 
 /* ---------- Dolphin memory probe ---------- */
 async function viewProbe(m){
@@ -2103,7 +2447,7 @@ function drawFilters(d){const p=$("#filterpanel");if(!p||!d.facets)return;const 
  const had=document.activeElement&&p.contains(document.activeElement)?document.activeElement.getAttribute("aria-label"):null;
  const sel=(k,label)=>{const opts=F[k]||[];const cur=fval(k);
   return h("label",{class:"ff"},h("span",{class:"small muted"},label),h("select",{"aria-label":label,onchange:e=>{setF(k,e.target.value);if(k==="console")drawChips(S.lib);refreshGrid()}},
-   h("option",{value:""},"Any"),...opts.map(o=>h("option",{value:o.value,selected:o.value===cur,disabled:!o.count&&o.value!==cur},o.label+" ("+o.count+")")),
+   h("option",{value:""},"Any"),...opts.map(o=>h("option",{value:o.value,selected:o.value===cur,disabled:!o.count&&o.value!==cur,"data-con":k==="console"?o.value:null},o.label+" ("+o.count+")")),
    cur&&!opts.some(o=>o.value===cur)?h("option",{value:cur,selected:true},cur+" (0)"):null))};
  const yr=(k,label,ph)=>h("input",{type:"number",min:1970,max:2100,step:1,placeholder:ph,value:fval(k),"aria-label":label,style:"width:92px",onchange:e=>{setF(k,e.target.value.trim());refreshGrid()}});
  const y=F.years||{};const looked=(F.genre||[]).length+(F.developer||[]).length+(F.series||[]).length+(y.known||0);
@@ -2546,26 +2890,28 @@ async function viewSupplies(m){
   const running=job.state==="running";
   const nothingToDo=st.retroarch.installed&&!st.cores_missing.length&&st.info_installed;
   const cannot=!st.can_auto_install_cores||(!st.retroarch.installed&&!st.can_auto_install_retroarch);
-  root.replaceChildren(
-   h("div",{class:"card"},h("div",{class:"row"},h("h3",{class:"grow"},"RetroArch"),ok(st.retroarch.installed)),
-    h("p",{class:"small muted"},st.retroarch.installed?st.retroarch.path:(st.manual_retroarch||"Not found. Setup can download the official Windows build for you."))),
-   h("div",{class:"card",style:"margin-top:12px"},h("div",{class:"row"},h("h3",{class:"grow"},whyInline("Cores","A core is the part of RetroArch that emulates one console. Everyone in a match needs the same core."))),
-    h("div",{class:"chips"},...st.cores.map(c=>h("span",{class:"chip",title:c.wanted},(c.installed?"✓ ":"✗ ")+c.console.toUpperCase()+" · "+c.wanted.replace("_libretro","")+(c.installed&&c.netplay_ready===false?" (info says no netplay)":""))))),
-   st.retroarch.installed&&!st.info_installed?h("p",{class:"small bad"},"Core info files are missing. RetroArch refuses netplay without them. Press Install to add them."):null,
-   h("div",{class:"card",style:"margin-top:12px"},h("div",{class:"row"},h("h3",{class:"grow"},"Dolphin (GameCube and Wii)"),ok(st.dolphin.installed)),
-    h("p",{class:"small muted"},st.dolphin.installed?st.dolphin.path:"Not found. Download it from the official page, then set its path in Emulators."),
-    st.dolphin.installed?h("div",{class:"row"},h("button",{class:"btn",onclick:async()=>{const r=await act(()=>api("dolphin_folders",{}));if(r)toast(r.added?"Added "+r.added+" game folder(s) to Dolphin. Open Dolphin to see them.":"Dolphin already has your game folders.")}},"Add my game folders to Dolphin"),h("span",{class:"small muted"},"Close Dolphin first.")):h("a",{href:st.dolphin.download_page,target:"_blank",rel:"noopener noreferrer"},"Open the Dolphin download page")),
-   h("div",{class:"card",style:"margin-top:12px"},h("h3",{},"Install"),
-    h("div",{class:"row"},
-     h("button",{class:"btn primary",disabled:running||nothingToDo||cannot,onclick:async()=>{if(!await ask("Download from buildbot.libretro.com into "+st.install_folder+"?"))return;if(await act(()=>api("setup_install",{what:"all",confirm:true}))){draw();poll()}}},
-      st.retroarch.installed?"Install missing cores":"Install RetroArch and cores"),
-     h("button",{class:"btn",onclick:draw},"Check again")),
-    h("p",{class:"small muted"},"Downloads come only from "+st.source+". Installs go into "+st.install_folder+" and need no admin rights. Nothing is run afterwards."),
-    !st.can_auto_install_retroarch&&!st.retroarch.installed?h("p",{class:"small"},st.manual_retroarch):null,
-    job.state!=="idle"?h("div",{style:"margin-top:8px"},
-     h("div",{class:"small"},jobLine(job)),
-     job.state==="error"?h("div",{class:"bad small"},job.error):null,
-     h("div",{class:"feed",style:"margin-top:6px"},...job.log.slice().reverse().map(t=>h("div",{},t)))):null));
+  const rowItem=(icon,title,okNow,detail,extra)=>h("div",{class:"sup"},h("span",{class:"supic","aria-hidden":"true"},icon),
+   h("div",{class:"supt"},h("b",{},title),h("span",{class:"suppath",title:detail||""},detail||"")),extra||null,h("span",{class:"pillst "+(okNow?"ok":"no")},okNow?"✓ Ready":"Missing"));
+  const coresOk=st.cores.filter(c=>c.installed).length;
+  const info="Downloads come only from "+st.source+" (the official RetroArch build server, over https). Installs go into "+st.install_folder+" and need no admin rights. Nothing is run afterwards.";
+  root.replaceChildren(h("div",{class:"card supplies"},
+   rowItem("🕹️","RetroArch",st.retroarch.installed,st.retroarch.installed?st.retroarch.path:"Not found yet: I can download the official build."),
+   h("div",{class:"sup"},h("span",{class:"supic","aria-hidden":"true"},"🧩"),h("div",{class:"supt"},h("b",{},whyInline("Cores","A core is the part of RetroArch that plays one console. Everyone in a match needs the same core.")),
+     h("div",{class:"corechips"},...st.cores.map(c=>h("span",{class:"corechip"+(c.installed?" on":""),title:c.console.toUpperCase()+": "+c.wanted.replace("_libretro","")+(c.installed?(c.netplay_ready===false?" · installed, but its info says no online play":" · installed"):" · not installed")},consoleIcon(c.console,18),c.console.toUpperCase(),h("span",{class:"cst"},c.installed?"✓":"✗"))))),
+    h("span",{class:"pillst "+(coresOk===st.cores.length?"ok":"no")},coresOk+"/"+st.cores.length)),
+   rowItem("🎲","Dolphin · GameCube and Wii",st.dolphin.installed,st.dolphin.installed?st.dolphin.path:"Not found: get it from the official page, then set it in Emulators.",
+    st.dolphin.installed?h("button",{class:"btn small",title:"Adds your GameCube and Wii folders to Dolphin's game list. Close Dolphin first.",onclick:async()=>{const r=await act(()=>api("dolphin_folders",{}));if(r)toast(r.added?"Added "+r.added+" game folder(s) to Dolphin. Open Dolphin to see them.":"Dolphin already has your game folders.")}},"Add my game folders")
+     :h("a",{class:"btn small",href:st.dolphin.download_page,target:"_blank",rel:"noopener noreferrer"},"Official page")),
+   st.retroarch.installed&&!st.info_installed?h("p",{class:"small bad",style:"margin:6px 0 0"},"Core info files are missing (RetroArch needs them for online play). Install adds them."):null,
+   h("div",{class:"supbar"},
+    h("button",{class:"btn primary",disabled:running||nothingToDo||cannot,onclick:async()=>{if(!await ask("Download from buildbot.libretro.com into "+st.install_folder+"?"))return;if(await act(()=>api("setup_install",{what:"all",confirm:true}))){draw();poll()}}},
+     nothingToDo?"✓ All stocked":st.retroarch.installed?"Install missing cores":"Install RetroArch and cores"),
+    h("button",{class:"btn",onclick:draw},"Check again"),h("span",{class:"infodot",tabindex:"0",title:info,"aria-label":info},"i"),
+    !st.can_auto_install_retroarch&&!st.retroarch.installed?h("span",{class:"small muted"},st.manual_retroarch):null),
+   job.state!=="idle"?h("div",{style:"margin-top:8px"},
+    h("div",{class:"small"},jobLine(job)),
+    job.state==="error"?h("div",{class:"bad small"},job.error):null,
+    h("div",{class:"feed",style:"margin-top:6px"},...job.log.slice().reverse().map(t=>h("div",{},t)))):null));
   return job.state;
  };
  const poll=()=>{clearInterval(S.setupTimer);S.setupTimer=setInterval(async()=>{if(S.tab!=="setup"){clearInterval(S.setupTimer);return}const state=await draw().catch(()=>"error");if(state!=="running")clearInterval(S.setupTimer)},1500)};
@@ -2602,22 +2948,21 @@ async function viewControllers(m){
  const physOptions=Object.keys(names).map(k=>names[k]);
  const rows=L.buttons.map(b=>{const s=h("select",{"aria-label":b.name,onchange:e=>{edits[b.name]=+e.target.value}},...physOptions.map((p,i)=>h("option",{value:i,selected:i===b.index},p)));return h("tr",{"data-idx":b.index},h("td",{},b.name),h("td",{},s))});
  const live=h("div",{class:"pad",id:"live"});
- const padsBox=h("div",{id:"padsbox"}),wizBox=h("div",{id:"wiz"});
+ const padsBox=h("div",{id:"padsbox"}),wizBox=h("div",{id:"wiz"}),playersBox=playersPanel();
  m.append(h("h2",{},"Controllers"),
   h("div",{class:"why"},"Plug in or turn on any gamepad, then press a button on it. It appears below. Use Identify to make it rumble (so you know which is which), assign it to a player, and press Map to teach Legacy Player what each of its buttons is. Nothing is sent anywhere; mapping is saved on this computer."),
-  inputBanner(),h("h3",{},"Your controllers"),padsBox,wizBox,
+  inputBanner(),h("h3",{},"Who plays"),playersBox,h("h3",{},"Your controllers"),padsBox,wizBox,
   h("h3",{},whyInline("Console layout","A console has its own buttons. This table says which standard control on your pad is each console button. Your pad's own mapping (above) is applied first.")),
   h("div",{class:"row"},sel,h("span",{class:"badge"},L.customized?"customized":"default")),L.note?h("p",{class:"small muted"},L.note):"",
   h("div",{class:"padmap"},h("div",{class:"card",style:"margin-top:12px"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Console button"),h("th",{},"Standard control"))),h("tbody",{},...rows)),
    h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn primary",onclick:async()=>{if(Object.keys(edits).length){const cur={};L.buttons.forEach(b=>cur[b.name]=b.index);const r=await act(()=>api("controllers",{console:S.ctrl,buttons:{...cur,...edits}}),"Saved");if(r)go()}}},"Save layout"),
     h("button",{class:"btn",onclick:async()=>{await act(()=>api("controllers",{console:S.ctrl,buttons:{}}),"Reset to default");go()}},"Reset"))),padLivePanel(L)),
   h("h3",{},"Keyboard"),kbSection(),
-  h("h3",{},"Live test"),live,
-  h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn",title:"Shows what each controller sends and where each press goes. Also: hold Back + Y for 2 seconds.",onclick:()=>padDebug(!PADHUB.dbg)},"Input check"),
-   h("span",{class:"small muted"},"If the controller misbehaves in TV mode: this shows what it sends and what Legacy Player does with each press. You can also hold Back + Y for 2 seconds anywhere.")),
-  h("p",{class:"small muted"},"Emulator note: RetroArch gets your Xbox-style (standard layout) pad bindings automatically. Other emulators keep their own controller settings; for those, set the pad inside the emulator once."));
- let sig="";
- const drawPads=ps=>{padsBox.replaceChildren(...(ps.length?ps.map(p=>padCard(p)):[h("p",{class:"muted"},"No controller detected yet. Press any button on it (browsers only show a pad after the first press).")]))};
+  fold("ctrl.lab","Peripheral lab",peripheralLab(live),{icon:"🧪",desc:"Try every controller, the keyboard, the mouse, your speakers and your microphone. Nothing is recorded or sent."}),
+  h("p",{class:"small muted"},(S.settings&&S.settings.auto_input_setup===false?"Emulator controls are left alone (Preferences > Play > Controllers). ":"When a game starts, RetroArch gets each player's pad and your keyboard keys, and Dolphin its GameCube pads, so the game plays the way this page shows. ")+
+   "Other emulators keep their own controller settings; for those, set the pad inside the emulator once."));
+ let sig=null;
+ const drawPads=ps=>{playersBox.redraw();padsBox.replaceChildren(...(ps.length?ps.map(p=>padCard(p)):[h("p",{class:"muted"},"No controller detected yet. Press any button on it (browsers only show a pad after the first press).")]))};
  const padCard=p=>{
   const key=padKey(p),prof=S.P.profiles[key];const owner=Object.keys(S.P.players).find(n=>S.P.players[n]===key);
   const slot=h("select",{"aria-label":"Player",onchange:async e=>{const v=+e.target.value;
@@ -2659,7 +3004,7 @@ async function viewControllers(m){
   const box=(title,rows,stick)=>{const kids=[h("legend",{},title)];if(stick){const plot=stickPlot(stick==="l"?"Left stick":"Right stick");map.plots[stick]=plot;kids.push(h("div",{class:"dm-plotrow"},plot,h("span",{class:"small muted"},"Live position. The stick itself needs no setup.")))}
    return h("fieldset",{class:"dm-g"},...kids,...rows.map(row))};
   const status=h("p",{class:"small muted dm-status",role:"status"});map.status=status;
-  const dev=h("select",{"aria-label":"Device",onchange:e=>openMap(+e.target.value)},...pads.map(x=>h("option",{value:x.index,selected:x.index===map.index},x.index+": "+padPrettyName(x.id))));
+  const dev=h("select",{"aria-label":"Device",onchange:e=>openMap(+e.target.value)},...pads.map(x=>{const pl=Object.keys(S.P.players||{}).find(n=>S.P.players[n]===padKey(x));return h("option",{value:x.index,selected:x.index===map.index},(pl?"Player "+pl:"Not playing")+" · "+padPrettyName(x.id))}));
   wizBox.replaceChildren(h("div",{class:"card dmap",role:"group","aria-label":"Controller mapping"},
    h("div",{class:"dm-top"},h("h3",{class:"grow"},"Controller mapping"),h("label",{class:"small"},"Device ",dev),h("button",{class:"btn",onclick:()=>drawMap()},"Refresh")),
    status,h("div",{class:"dm-grid"},...MAP_GROUPS.map(g=>box(g[0],g[1],g[2]))),
@@ -2682,7 +3027,10 @@ async function viewControllers(m){
     else{let hit=null;p.buttons.forEach((b,i)=>{if(!hit&&b.pressed)hit={t:"b",i}});
      // an axis that rests outside -1..1 is a hat switch (a DirectInput D-pad): record which of its 8 positions this is
      if(!hit)p.axes.forEach((v,i)=>{const r=map.rest[i]||0;if(hit)return;if(Math.abs(r)>1.05){if(v>=-1.05&&v<=1.05)hit={t:"h",i,d:Math.round((v+1)*3.5)&7};return}
-      const d=v-r;if(Math.abs(d)>0.7)hit={t:"a",i,d:d>0?1:-1}});
+      // a stick (axes 0-3 on a pad that has two sticks) is never taken for a button or the d-pad: that is what made
+      // a nudge of the stick press A or the d-pad. Triggers (6, 7) may be any axis; other boxes only an extra axis.
+      const sl=map.listen,stickAxis=i<4&&p.axes.length>=4;if((sl!==6&&sl!==7)&&stickAxis)return;
+      const d=v-r;if(Math.abs(d)>(sl===6||sl===7?0.5:0.8))hit={t:"a",i,d:d>0?1:-1}});
      if(hit){map.misses=0;map.bind[map.listen]=hit;map.queue.length?nextInQueue(p):stopListen()}}}}
   for(const[k,f]of Object.entries(map.fields)){const b=effective(+k);f.classList.toggle("on",!!b&&isOn(p,b)&&map.listen==null)}
   for(const[id,[ix,iy]] of Object.entries({l:[0,1],r:[2,3]})){const pl=map.plots[id];if(!pl)continue;
@@ -2792,17 +3140,18 @@ async function viewEngines(m){
        const r=await act(()=>api("engines_install_all",{confirm:true}));if(r){toast("Fetching: "+r.queued.join(", "));draw();poll()}}},"Get all missing engines")),
     h("p",{class:"small muted"},"Looks in Program Files, AppData, your user folders, Downloads, your games and emulator folders and the top levels of every drive. Reads names only; stays on this computer."+(d.last_scan?" Last scan: "+new Date(d.last_scan*1000).toLocaleString():""))),
    h("div",{class:"card",style:"margin-top:12px"},h("h3",{style:"margin-top:0"},whyInline("Consoles ready","A console is ready when at least one program that can run it has been found. Each console may use any of several emulators; pick them in Emulators.")),
-    h("div",{class:"chips"},...d.consoles.map(c=>h("span",{class:"chip"+(c.ready?" on":""),title:c.ready?"Plays with "+c.via:"No emulator found for this console yet"},c.name+(c.ready?" · "+c.via:""))))),
+    h("div",{class:"conready"},...d.consoles.map(c=>h("span",{class:"crchip"+(c.ready?" on":""),title:c.ready?c.name+": ready, plays with "+c.via:c.name+": no emulator found yet"},consoleIcon(c.id||c.name,24),
+     h("span",{class:"crn"},h("b",{},c.name),h("span",{},c.ready?c.via:"not set up")),h("span",{class:"crst","aria-hidden":"true"},c.ready?"✓":"○"))))),
    h("div",{class:"card",style:"margin-top:12px"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Engine"),h("th",{},"Consoles"),h("th",{},"Status"),h("th",{},"Official source"))),h("tbody",{},...d.engines.map(e=>h("tr",{},
-     h("td",{},h("b",{},e.name),h("div",{class:"small muted"},e.license)),
-     h("td",{class:"small"},(e.console_names||e.consoles.map(consoleName)).join(", ")),
-     h("td",{},e.path?h("span",{class:"good"},"✓ "+e.path):h("span",{class:"muted"},"not found")),
-     h("td",{},e.can_download?h("button",{class:"btn",disabled:running,title:"github.com/"+e.official.repo,onclick:async()=>{
+     h("td",{},h("div",{class:"engname"},consoleIcon((e.consoles||[])[0],26),h("div",{},h("b",{},e.name),h("div",{class:"small muted"},e.license)))),
+     h("td",{class:"small"},h("div",{class:"engcons"},...(e.consoles||[]).map((id,i)=>{const nm=(e.console_names||[])[i]||consoleName(id);return h("span",{class:"engcon",title:nm},consoleIcon(id,18),nm)}))),
+     h("td",{},e.path?h("span",{class:"pillst ok",title:e.path},"✓ Ready"):h("span",{class:"pillst no"},"Not found"),e.path?h("div",{class:"suppath",style:"max-width:340px",title:e.path},e.path):null),
+     h("td",{},e.can_download?h("button",{class:"btn small",disabled:running,title:(e.path?"Update from ":"Get it from ")+"github.com/"+e.official.repo,onclick:async()=>{
         if(!d.allow_internet){toast("Turn on 'Allow internet downloads' in Settings first","warn");return}
         if(!await ask("Download the latest "+e.name+" from github.com/"+e.official.repo+" into "+d.install_folder+"? Only that site is contacted.")) return;
-        if(await act(()=>api("engines_install",{engine:e.id,confirm:true}))){draw();poll()}}},e.path?"Update from GitHub":"Get from GitHub")
+        if(await act(()=>api("engines_install",{engine:e.id,confirm:true}))){draw();poll()}}},e.path?"Update":"Get it")
       :h("a",{href:e.official.url,target:"_blank",rel:"noopener noreferrer",title:e.official.note||""},"Official page"),
-      h("div",{style:"margin-top:4px"},h("button",{class:"btn",onclick:()=>showSource(e)},"Source details")))))))),
+      h("button",{class:"btn small ghost",style:"margin-left:6px",title:"Where it comes from, licence and checks",onclick:()=>showSource(e)},"Source"))))))),
    job.state!=="idle"?h("div",{class:"card",style:"margin-top:12px"},h("div",{class:"row"},h("b",{class:"grow small"},jobLine(job)),
       job.page&&job.error?h("button",{class:"btn small",title:job.page,onclick:async()=>{const r=await api("open_url",{url:job.page}).catch(()=>null);if(!r&&safeUrl(job.page,"href"))window.open(job.page,"_blank","noopener")}},"Open the release page"):null),
      job.error?h("div",{class:"bad small",style:"margin-top:4px"},job.error):null,h("div",{class:"feed",style:"margin-top:6px"},...job.log.slice().reverse().map(t=>h("div",{},t)))):null,
@@ -2894,20 +3243,25 @@ async function viewEmulators(m){
 }
 
 /* ---------- Settings ---------- */
-const PREF_GROUPS=new Set(["You","Look","Home page","Playing","Window","Library","Controllers"]);
+const PREF_GROUPS=new Set(["You","Look","Home page","Playing","Window","Library","Controllers","Audio","TV mode"]);
+const GROUP_ICON={"You":"🙂","Look":"🎨","Home page":"🏠","Playing":"▶️","Window":"🪟","Library":"📚","Controllers":"🎮","Audio":"🔊","TV mode":"📺","Privacy":"🔒","Multiplayer":"🌐","Friends":"👥","Your server":"🖥️"};
+const GROUP_DESC={"You":"Your name","Look":"Colours, background, Martin and the library","Home page":"What Home shows and where the app opens","Playing":"What happens when a game starts","Window":"Closing and the tray",
+ "Library":"PC games from Steam and Epic","Controllers":"Controller and keyboard set-up in emulators","Audio":"Sounds and game volume","TV mode":"Starting and leaving TV mode","Privacy":"Reports and what may go online",
+ "Multiplayer":"Joining and network checks","Friends":"The friends service","Your server":"Hosting on this computer"};
 function settingGroups(m,s,groups,wanted){
  for(const[g,items]of Object.entries(groups).filter(([g])=>wanted(g)).sort((a,b)=>(a[0]==="You"?-1:0)-(b[0]==="You"?-1:0))){
-  m.append(h("div",{class:"card",style:"margin-top:14px"},h("h3",{},g),...items.map(([k,sp])=>{
+  m.append(fold("set."+g,g,()=>items.map(([k,sp])=>settingRow(k,sp,s)),{icon:GROUP_ICON[g]||"⚙️",desc:GROUP_DESC[g]||""}))}}
+function settingRow(k,sp,s){{
    let ctl;const v=s.values[k];
-   const save=async val=>{const r=(PRIVACY_KEYS[k]||k==="error_reports")?await setPrivate(k,val):await act(()=>api("settings",{key:k,value:val}));if(!r&&PRIVACY_KEYS[k]){go();return}if(r){S.settings=r.values;if(k==="theme")applyTheme(val);if(k==="time_of_day")applyTheme();if(k==="holiday_themes"||k==="seasonal_themes"){if(val)S.holidayPaused=false;applyTheme()}if(k==="background")applyBg(val);if(k==="view"||k==="show_region")toast("Saved");if(k==="display_name"){S.profile=await api("profile");renderWho()}if(k==="auto_network_test"&&val)autoNetTest(300);if((k==="friends_server"||k==="friends_use_server")){S.friendsOn=friendsAvail(r.values);renderNav();buildMenubar();if(S.friendsOn)toast("The Friends page is on. Open it to get your friend code.")}}};
+   const save=async val=>{const r=(PRIVACY_KEYS[k]||k==="error_reports")?await setPrivate(k,val):await act(()=>api("settings",{key:k,value:val}));if(!r&&PRIVACY_KEYS[k]){go();return}if(r){S.settings=r.values;if(k==="theme")applyTheme(val);if(k==="time_of_day")applyTheme();if(k==="holiday_themes"||k==="seasonal_themes"){if(val)S.holidayPaused=false;applyTheme()}if(k==="background")applyBg(val);if(k==="martin_collar"||k==="martin_collar_color"){renderWho();const lm=$("#logomartin");if(lm)lm.replaceChildren(martin(34))};if(k==="view"||k==="show_region")toast("Saved");if(k==="display_name"){S.profile=await api("profile");renderWho()}if(k==="auto_network_test"&&val)autoNetTest(300);if((k==="friends_server"||k==="friends_use_server")){S.friendsOn=friendsAvail(r.values);renderNav();buildMenubar();if(S.friendsOn)toast("The Friends page is on. Open it to get your friend code.")}}};
    if(sp.type==="bool")ctl=h("input",{type:"checkbox",checked:v,onchange:e=>save(e.target.checked)});
-   else if(k==="theme"||k==="background"){return h("div",{style:"margin:10px 0 16px"},h("div",{style:"font-weight:600;margin-bottom:8px"},sp.label),k==="theme"?themePicker():backgroundPicker(),h("div",{class:"small muted",style:"margin-top:8px"},sp.help))}
+   else if(k==="theme"||k==="background"){return h("div",{style:"margin:10px 0 16px"},k==="theme"?themePicker():backgroundPicker(),h("div",{class:"small muted",style:"margin-top:8px"},sp.help))}
+   else if(k==="martin_collar_color"){ctl=h("div",{class:"swatches",role:"radiogroup","aria-label":sp.label},...sp.choices.map(c=>h("button",{type:"button",class:"sw"+(c===v?" on":""),role:"radio","aria-checked":String(c===v),title:(sp.labels&&sp.labels[c])||c,style:"background:"+COLLARS[c],onclick:async e=>{await save(c);e.target.parentNode.querySelectorAll(".sw").forEach(x=>{x.classList.toggle("on",x===e.target);x.setAttribute("aria-checked",String(x===e.target))})}})))}
    else if(sp.type==="choice")ctl=h("select",{onchange:e=>save(e.target.value)},...sp.choices.map(c=>h("option",{value:c,selected:c===v},(sp.labels&&sp.labels[c])||c)));
+   else if(sp.type==="int"&&/volume/.test(k)){const out=h("b",{class:"volv"},v+"%");ctl=h("span",{class:"volctl"},h("input",{type:"range",min:sp.min,max:sp.max,value:v,"aria-label":sp.label,oninput:e=>{out.textContent=e.target.value+"%";if(k==="app_volume"&&S.settings)S.settings.app_volume=+e.target.value},onchange:e=>{save(+e.target.value);if(k==="app_volume")setTimeout(()=>tvBlip&&labBeep(),200)}}),out)}
    else if(sp.type==="int")ctl=h("input",{type:"number",value:v,min:sp.min,max:sp.max,onchange:e=>save(+e.target.value)});
    else ctl=h("input",{type:"text",value:v,onchange:e=>save(e.target.value)});
-   return h("div",{style:"margin:10px 0"},h("div",{class:"row"},h("label",{class:"grow"},sp.label),ctl),h("div",{class:"small muted"},sp.help))})));
- }
-}
+   return h("div",{class:"setrow"},h("div",{class:"row"},h("label",{class:"grow"},sp.label),ctl),h("div",{class:"small muted"},sp.help))}}
 
 /* ---------- Where Legacy Player keeps its files (Settings card, the one-time move question, the Windows pickers) ---------- */
 const SMALLBTN="padding:3px 11px;min-height:0;font-size:12px;border-radius:8px;";
@@ -3000,7 +3354,7 @@ async function viewSettings(m){
 async function viewPreferences(m){
  const s=await api("settings");S.settings=s.values;S.schema=s.schema;
  const groups={};Object.entries(s.schema).forEach(([k,sp])=>{if(sp.hidden)return;(groups[sp.group]=groups[sp.group]||[]).push([k,sp])});
- m.append(h("h2",{},"Preferences"),h("div",{class:"why"},"Make it yours: colours, home page, how games open, the overlay and your controller. The rest (folders, privacy, servers) is under Settings.",h("button",{class:"btn",style:"margin-left:10px",onclick:()=>nav("settings")},"Open Settings")));
+ m.append(h("h2",{},"Preferences"),h("div",{class:"why"},"Make it yours. Each tab holds one kind of choice; open or fold any section and it stays that way. Folders, privacy and servers are under ",h("a",{href:"#",onclick:e=>{e.preventDefault();nav("settings")}},"Settings"),"."));
  const ov=await api("overlay",{});
  const padText=a=>a.length?a.map(n=>(ov.pad_buttons.find(b=>b.id===n)||{label:n}).label).join(" + "):"not set";
  const keyIn=h("input",{type:"text",value:ov.hotkey,placeholder:"ctrl+shift+l","aria-label":"Overlay keyboard shortcut",style:"width:180px"});
@@ -3012,7 +3366,7 @@ async function viewPreferences(m){
   b.disabled=false;b.textContent=old;
   if(best.length<2){toast("I did not see two or more buttons held together. Xbox-style controllers work here; try again.","warn");return}
   await saveOv({pad:best})};
- m.append(h("div",{class:"card",style:"margin-top:14px"},h("h3",{},whyInline("In-game overlay","A small Legacy Player window that floats over your game. It has Force quit, full screen or windowed, and your room code. Open it with the shortcut or the controller combo below, press either again to close it. The shortcut works even while the game has focus.")),
+ const ovCard=(h("div",{class:"card",style:"margin-top:4px"},h("h3",{},whyInline("In-game overlay","A small Legacy Player window that floats over your game. It has Force quit, full screen or windowed, and your room code. Open it with the shortcut or the controller combo below, press either again to close it. The shortcut works even while the game has focus.")),
   h("label",{class:"row"},h("input",{type:"checkbox",checked:ov.enabled,onchange:e=>saveOv({enabled:e.target.checked})}),h("span",{},"Turn the overlay on")),
   ov.supported?null:h("div",{class:"small muted"},"Shortcuts and controller combos work in the Windows app."),
   h("div",{class:"row",style:"gap:8px;margin-top:8px;flex-wrap:wrap"},h("b",{style:"min-width:150px"},"Keyboard shortcut"),keyIn,
@@ -3021,8 +3375,53 @@ async function viewPreferences(m){
    h("button",{class:"btn",onclick:e=>capture(e.target)},"Set by holding buttons"),h("button",{class:"btn",onclick:()=>saveOv({pad:["back","start"]})},"Back + Start"),h("button",{class:"btn",onclick:()=>saveOv({pad:[]})},"Turn off")),
   h("div",{class:"small muted",style:"margin-top:6px"},"Hold the combo for about a second. Works with Xbox-style controllers (including most PlayStation and other pads run through Steam Input or DS4Windows)."),
   ovNote,h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn primary",onclick:()=>act(()=>api("overlay_open",{preview:true}))},"Preview the overlay"),h("span",{class:"small muted"},"Opens it without a game so you can look at it. In a real game, press "+(ov.hotkey||"your shortcut")+(ov.pad&&ov.pad.length?" or hold the controller combo":"")+"; press it again or Esc to close."))));
- settingGroups(m,s,groups,g=>PREF_GROUPS.has(g));
+
+ const rows=g=>(groups[g]||[]).map(([k,sp])=>settingRow(k,sp,s));
+ const pick=(g,keys)=>(groups[g]||[]).filter(([k])=>keys.includes(k)).map(([k,sp])=>settingRow(k,sp,s));
+ const omit=(g,keys)=>(groups[g]||[]).filter(([k])=>!keys.includes(k)).map(([k,sp])=>settingRow(k,sp,s));
+ const TABS=[
+  ["look","🎨","Look","Colours, background, Martin and how your library is shown",()=>[
+   fold("pref.look.theme","Theme",()=>pick("Look",["theme","holiday_themes","seasonal_themes"]),{icon:"🌈",desc:"The colours of the app, holiday towns and seasons"}),
+   fold("pref.look.bg","Background",()=>pick("Look",["background"]),{icon:"🏞️",desc:"What moves behind the pages"}),
+   fold("pref.look.martin","Martin",()=>[h("div",{class:"collarprev",style:"margin:4px 0 8px"},martin(64)),...pick("Look",["martin_collar","martin_collar_color"])],{icon:"🐱",desc:"Collar on or off, and its colour"}),
+   fold("pref.look.lib","Library look",()=>omit("Look",["theme","holiday_themes","seasonal_themes","background","martin_collar","martin_collar_color"]),{icon:"📚",desc:"Shelf or list, regions on cards"})]],
+  ["home","🏠","Home and window","Your name, what Home shows, where the app starts and the window",()=>[
+   fold("pref.you","You",()=>rows("You"),{icon:"🙂",desc:GROUP_DESC.You}),fold("pref.home","Home page",()=>rows("Home page"),{icon:"🏠",desc:GROUP_DESC["Home page"]}),
+   fold("pref.window","Window",()=>rows("Window"),{icon:"🪟",desc:GROUP_DESC.Window}),fold("pref.library","PC games",()=>rows("Library"),{icon:"🖥️",desc:GROUP_DESC.Library})]],
+  ["play","🎮","Play and controllers","What happens when a game starts, and your controls",()=>[
+   fold("pref.playing","When a game starts",()=>rows("Playing"),{icon:"▶️",desc:GROUP_DESC.Playing}),
+   fold("pref.ctrl","Controllers",()=>[...rows("Controllers"),h("button",{class:"btn",style:"margin-top:8px",onclick:()=>nav("controllers")},"🎮 Open Controllers: mapping and the Lab")],{icon:"🎮",desc:GROUP_DESC.Controllers}),
+   fold("pref.display","Picture and screens",()=>[h("p",{class:"small muted",style:"margin-top:0"},"Full screen or a window, sharp pixels, the screen games open on, and a test bench to try it."),h("button",{class:"btn",onclick:()=>nav("display")},"🖼️ Open Display and video")],{icon:"🖼️",desc:"Kept on its own page, with the test bench"})]],
+  ["audio","🔊","Audio","Sounds, game volume and a speaker and microphone test",()=>[
+   fold("pref.audio","Volume and sounds",()=>rows("Audio"),{icon:"🔊",desc:GROUP_DESC.Audio}),fold("pref.audiolab","Speaker and microphone test",()=>audioLab(),{icon:"🎙️",desc:"Hear left and right, and see your microphone level",open:false})]],
+  ["tv","📺","TV mode","How TV mode starts and how you leave it",()=>[fold("pref.tv","TV mode",()=>rows("TV mode"),{icon:"📺",desc:GROUP_DESC["TV mode"]})]],
+  ["overlay","🪟","Overlay","The small window that floats over your games",()=>[ovCard]]];
+ foldsLoad();let cur=FOLDS["pref.tab"]||"look";if(!TABS.some(t=>t[0]===cur))cur="look";
+ const body=h("div",{class:"ptabbody"}),bar=h("div",{class:"ptabs",role:"tablist"});
+ const show=id=>{cur=id;FOLDS["pref.tab"]=id;foldSave();const t=TABS.find(x=>x[0]===id);
+  bar.querySelectorAll("button").forEach(b=>{const on=b.dataset.t===id;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
+  body.replaceChildren(h("p",{class:"small muted ptdesc"},t[3]),...t[4]())};
+ bar.append(...TABS.map(([id,ic,l])=>h("button",{type:"button",role:"tab","data-t":id,class:"ptab",onclick:()=>show(id)},h("span",{"aria-hidden":"true"},ic),l)));
+ m.append(h("div",{class:"prefs"},bar,body));show(cur);
 }
+
+/* ---------- the speaker and microphone test (Preferences > Audio, Controllers > Lab) ---------- */
+function labBeep(pan){const ctx=tvAudio();if(!ctx)return;try{const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),pn=ctx.createStereoPanner?ctx.createStereoPanner():null;
+ o.type="triangle";o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+.12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.15,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);
+ if(pn){pn.pan.value=pan||0;o.connect(g).connect(pn).connect(tvOut(ctx))}else o.connect(g).connect(tvOut(ctx));o.start(t);o.stop(t+.4)}catch(e){}}
+function audioLab(){const box=h("div",{class:"alab"});let stream=null,raf=0;
+ const meter=h("div",{class:"meter"},h("i",{})),peak=h("span",{class:"small muted"},"Not listening");
+ const micBtn=h("button",{type:"button",class:"btn"},"🎙️ Test my microphone");
+ const stopMic=()=>{cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;micBtn.textContent="🎙️ Test my microphone";meter.firstChild.style.width="0";peak.textContent="Not listening"};
+ micBtn.onclick=async()=>{if(stream){stopMic();return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("The microphone could not be opened: "+(e&&e.name==="NotAllowedError"?"access was refused (allow the microphone for Legacy Player in Windows Settings > Privacy > Microphone)":(e&&e.message||e)),"warn");stream=null;return}
+  micBtn.textContent="■ Stop listening";const ctx=tvAudio()||new (window.AudioContext||window.webkitAudioContext)();const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Uint8Array(an.fftSize);let hi=0;
+  const tick=()=>{if(!stream||!box.isConnected){stopMic();return}an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));const lvl=Math.min(100,m/128*140);hi=Math.max(hi*0.97,lvl);
+   meter.firstChild.style.width=lvl.toFixed(0)+"%";peak.textContent=hi>8?"Hearing you ("+Math.round(hi)+"%)":"Say something…";raf=requestAnimationFrame(tick)};tick()};
+ box.append(h("div",{class:"row",style:"gap:8px"},h("span",{class:"small muted",style:"min-width:90px"},"Speakers"),h("button",{type:"button",class:"btn small",onclick:()=>labBeep(-1)},"◀ Left"),h("button",{type:"button",class:"btn small",onclick:()=>labBeep(0)},"Both"),h("button",{type:"button",class:"btn small",onclick:()=>labBeep(1)},"Right ▶")),
+  h("div",{class:"row",style:"gap:8px;margin-top:8px"},h("span",{class:"small muted",style:"min-width:90px"},"Microphone"),micBtn,meter,peak),
+  h("p",{class:"small muted",style:"margin:8px 0 0"},"The test stays on this computer: nothing is recorded or sent. Use it before voice chat in a game, or to check which side each speaker is on."));
+ return box}
 
 /* ---------- problem reports: ask first, always show exactly what would be sent ---------- */
 let reportOpen=false;
@@ -3476,19 +3875,17 @@ function caseCards(dr,refresh){const todo=dr.issues.filter(i=>!i.dismissed),quie
     h("div",{class:"row",style:"gap:8px"},h("button",{class:"btn primary",onclick:f.fn},f.t),
      h("button",{class:"btn",title:"I do not want to install that. Stop worrying about it.",onclick:async()=>{await act(()=>api("doctor_dismiss",{key:i.key}));refresh()}},"I don't need it")))})):null,
   quiet.length?h("div",{class:"small muted",style:"margin-top:8px"},quiet.length+" worr"+(quiet.length>1?"ies":"y")+" set aside. ",h("a",{href:"#",onclick:async e=>{e.preventDefault();for(const q of quiet)await api("doctor_dismiss",{key:q.key,undo:true});refresh()}},"Bring back")):null)}
-function emulatorCards(dr){const cards=dr.emulator_cards||[];const av=[AVATARS.controller,AVATARS.gem,AVATARS.rocket,AVATARS.star,AVATARS.robot,AVATARS.ghost];
+function emulatorCards(dr){const cards=dr.emulator_cards||[];
  if(!cards.length)return h("div",{class:"ecard empty"},pixels(AVATARS.ghost.rows,44),h("div",{class:"en"},"The waiting room is empty"),h("p",{class:"small"},"No emulators found yet."),h("button",{class:"btn primary",onclick:()=>nav("engines")},"Find emulators"));
- return h("div",{class:"ecards"},...cards.map((c,n)=>{const g=GRADS[n%GRADS.length];
-  return h("div",{class:"ecard",style:`--c1:${g[0]};--c2:${g[1]}`,title:c.path},h("span",{class:"healthy"},"✓ HEALTHY"),pixels(av[n%av.length].rows,52,"eicon"),h("div",{class:"en"},c.name),
-   h("div",{class:"chips",style:"margin:6px 0"},...(c.consoles.length?c.consoles.slice(0,6).map(x=>h("span",{class:"chip",style:"cursor:default"},x)):[h("span",{class:"chip",style:"cursor:default"},"standing by")])),
-   h("div",{class:"small",style:"opacity:.9"},c.games?"Plays "+c.games+" of your games":"No games waiting for it yet"),h("div",{class:"epath small"},c.path))}))}
+ /* two lines a card: name and what it plays; the path is in the tooltip. The strip drifts left to right. */
+ return driftStrip(cards.map(c=>{const el=emuCard(c);el.title=c.name+" · ✓ healthy\n"+c.path;return el}),{label:"Your emulators in the waiting room",speed:4})}
 /* Game lists the player downloaded themselves (No-Intro / Redump). Legacy Player never ships or downloads one. */
 function datCard(){const box=h("div",{class:"card"});let timer=null;
  const draw=d=>{const job=d.job||{},running=job.state==="running";
   const path=h("input",{type:"text",placeholder:"Full path of a .dat file, e.g. C:\\Users\\you\\Downloads\\Nintendo - Game Boy (20240101).dat","aria-label":"Path of a DAT file",style:"width:min(460px,100%)"});
   const limit=h("input",{type:"number",min:1,max:65536,value:d.limit_mb,style:"width:90px","aria-label":"Largest file to read, in MB"});
   box.replaceChildren(
-   h("p",{class:"small muted",style:"margin-top:0"},"Name your games exactly (title, region, languages, revision, and whether it is a verified good dump) using No-Intro or Redump game lists you downloaded yourself. Legacy Player never includes or downloads these lists or any game. Matching reads your own game files on this computer to work out their checksums; nothing is sent anywhere."),
+   h("p",{class:"small muted",style:"margin-top:0"},"Add No-Intro or Redump lists you downloaded to name every game exactly (region, revision, good dump). Matching runs on this computer; Legacy Player never ships or downloads lists or games."),
    d.files.length?h("div",{},...d.files.map(f=>h("div",{class:"row",style:"gap:8px;margin:4px 0"},h("b",{},f.name),h("span",{class:"small muted grow",style:"word-break:break-all"},f.games+" games · "+f.path+(f.exists?"":" (file missing)")),
      h("button",{class:"btn small",onclick:async()=>{const r=await act(()=>api("dats",{action:"remove",path:f.path}));if(r)draw(r)}},"Remove")))):h("p",{class:"small muted"},"No game lists yet."),
    h("div",{class:"row",style:"gap:8px;margin-top:6px"},h("button",{class:"btn primary",onclick:async()=>{const v=await pickPath({kind:"file",title:"Choose a No-Intro or Redump .dat (or .zip) file you downloaded"});if(!v)return;
@@ -3511,7 +3908,7 @@ async function viewSetup(m){
  clearInterval(S.setupTimer);clearInterval(S.officeTimer);S.visit=false;
  const dr=S.doc=await api("doctor");
  const refresh=()=>{const y=window.scrollY;go();setTimeout(()=>window.scrollTo(0,y),450)};
- const spot=h("div",{class:"docspot",title:"Click me for a check-up!",onclick:e=>{if(S.visit)return;e.stopPropagation();startVisit(S.doc)}}),say=h("div",{class:"docsay"});
+ const spot=h("div",{class:"docspot",title:"Click me for a check-up!",onclick:e=>{if(S.visit)return;e.stopPropagation();startVisit(S.doc)}}),say=watchSay(h("div",{class:"docsay"}));
  const paint=d=>{S.doc=d;spot.replaceChildren(pixels(doctorRows(d.mood),176,"doctor "+d.mood));if(!S.visit&&!DOCW.on)say.textContent=doctorSay(d)};
  const report=doctorCard(dr,{office:true,noWorries:true,onDraw:paint});
  const supplies=h("div",{id:"supplies",class:"supplies"});
@@ -3519,7 +3916,7 @@ async function viewSetup(m){
  (S.specs?Promise.resolve(S.specs):api("specs")).then(sp=>{S.specs=sp;paintSpecs(specsBox,sp)}).catch(()=>specsBox.replaceChildren(h("p",{class:"small muted"},"Could not read this computer's details.")));
  const start=h("button",{class:"pressstart",type:"button",onclick:e=>{e.stopPropagation();startVisit(S.doc)}},"▶ PRESS START");
  m.append(h("h2",{},"The Doctor's Office"),
-  h("div",{class:"why"},"Come on in! Press Start or click the doctor for a check-up. He checks your games, emulators, save folders and BIOS files. The supply cabinet below stocks what he can safely install for you."),
+  h("div",{class:"why"},"Press Start or click the doctor for a check-up of your games, emulators, saves and BIOS files."),
   h("div",{class:"officegrid"},
    h("div",{class:"office"},h("div",{class:"wall"},
      h("div",{class:"decor win"},pixels(WINDOW,150)),h("div",{class:"decor dip"},pixels(DIPLOMA,92)),h("div",{class:"decor sign"},pixels(CROSS,40)),h("div",{class:"decor plant"},pixels(PLANT,64)),h("div",{class:"decor books"},pixels(BOOKS,130))),
@@ -3532,7 +3929,7 @@ async function viewSetup(m){
   h("h3",{class:"sect"},"The supply cabinet"),supplies,
   h("h3",{class:"sect"},"Game lists (DAT files)"),datCard(),
   h("h3",{class:"sect"},"Closing the clinic"),
-  h("div",{class:"card row",style:"align-items:center;gap:14px"},h("div",{class:"grow small muted"},"Done with Legacy Player? The doctor can uninstall it for you: he removes what Legacy Player installed, keeps your saves unless you say otherwise, never touches your games, and hands you a discharge report."),
+  h("div",{class:"card row",style:"align-items:center;gap:14px"},h("div",{class:"grow small muted"},"Done with Legacy Player? The doctor removes what it installed, keeps your saves unless you say otherwise and never touches your games."),
    h("button",{class:"btn bad",onclick:()=>retireClinic()},"Uninstall Legacy Player...")));
  viewSupplies(supplies);
  /* he gets busy while an install runs */
@@ -3724,7 +4121,7 @@ const VIDEO_PLAIN={fullscreen:"The game fills your whole screen, no window aroun
  keep_shape:"A 4:3 game stays 4:3 instead of being stretched to fit a wide screen.",smooth:"Softens blocky pixels. Off keeps hard, retro pixels.",vsync:"Waits for your screen's refresh so the picture does not tear. Can add a tiny delay."};
 function vIcon(k,size){const rows=VIDEO_ICON[k].slice(1);const col=VIDEO_ICON[k][0];return pixelsC(rows.map(r=>r.replace(/[^.]/g,"W")),size||26,"vicon",{W:PAL[col]})}
 /* a little TV that shows what the choices do */
-function tvPreview(get){const art=pixels(MARTIN,208,"pvart");
+function tvPreview(get){const art=pixels(dressMartin(MARTIN),208,"pvart");
  const win=h("div",{class:"pvwin"},h("span",{},"Legacy Player"),h("b",{},"– □ ✕")),tear=h("div",{class:"pvtear"}),screen=h("div",{class:"pvscreen"},art),frame=h("div",{class:"pvtv"},win,screen,tear);
  const note=h("div",{class:"small muted pvnote"});
  const upd=()=>{const s=get();frame.classList.toggle("full",!!s.fullscreen);win.style.display=s.fullscreen?"none":"flex";
@@ -3735,24 +4132,35 @@ async function viewDisplay(m){
  const d=await api("video");const F=Object.keys(d.fields);
  const defs=()=>{const o={};F.forEach(k=>o[k]=d.defaults[k]!==undefined?d.defaults[k]:d.base[k]);return o};
  const cur=S.dispConsole&&d.consoles.find(c=>c.id===S.dispConsole)?S.dispConsole:null;
- const pvAll=tvPreview(defs);
+ const lib=await api("library",{}).catch(()=>({games:[]}));
+ const bench=testBench(defs,(lib.games||[]).filter(g=>g.console!=="pc").map(g=>({id:g.id,title:g.title,console:g.console,console_name:consoleName(g.console)})));
  const tiles=h("div",{class:"vtiles"},...F.map(k=>{const on=defs()[k];const sw=h("input",{type:"checkbox",checked:on,role:"switch","aria-label":VIDEO_TITLE[k]||d.fields[k].label});
-  sw.addEventListener("change",async()=>{d.defaults[k]=sw.checked;pvAll.update();const r=await act(()=>api("video",{scope:"all",key:k,value:sw.checked}));if(r)toast(VIDEO_TITLE[k]+": "+(sw.checked?"on":"off"))});
+  sw.addEventListener("change",async()=>{d.defaults[k]=sw.checked;bench.update();const r=await act(()=>api("video",{scope:"all",key:k,value:sw.checked}));if(r)toast(VIDEO_TITLE[k]+": "+(sw.checked?"on":"off"))});
   return h("label",{class:"vtile"},vIcon(k,30),h("div",{class:"vt"},h("b",{},VIDEO_TITLE[k]||d.fields[k].label),h("span",{class:"small muted"},VIDEO_PLAIN[k]||d.fields[k].help)),h("span",{class:"switch"},sw,h("i",{})))}));
-
+ /* where games open: emulators grouped by family, each with its console's icon and three one-click choices */
  const dp=await api("display_prefs",{});
- const whereCard=h("div",{class:"card wopen",id:"whereopen"},h("h3",{class:"sect",style:"margin-top:0"},"Where games open"),
-  h("div",{class:"small muted"},"Games open in front of Legacy Player. Choose full screen or a window for each emulator, or let it ask each time."),
-  dp.monitors.length>1?h("label",{class:"small",style:"display:block;margin:8px 0"},"Screen: ",h("select",{"aria-label":"Screen for games",onchange:async e=>{const r=await act(()=>api("display_prefs",{monitor:e.target.value}));if(r)toast("Games will open on "+(e.target.value?"that screen":"the automatic screen"))}},h("option",{value:""},"Automatic"),...dp.monitors.map(x=>h("option",{value:String(x.index),selected:String(x.index)===String(dp.monitor)},x.label)))):h("div",{class:"small muted",style:"margin:6px 0"},dp.monitors.length?"One screen detected.":"Screens are detected on Windows."),
-  ...dp.emulators.map(e=>h("div",{class:"row",style:"gap:8px;align-items:center;margin:4px 0"},h("b",{style:"min-width:140px"},e.name),
-   h("select",{"aria-label":"Open "+e.name+" as",onchange:async ev=>{const r=await act(()=>api("display_prefs",{emulator:e.id,mode:ev.target.value}));if(r)toast(e.name+": "+ev.target.options[ev.target.selectedIndex].text)}},...[["ask","Ask me each time"],["fullscreen","Full screen"],["windowed","Windowed"]].map(([v,l])=>h("option",{value:v,selected:e.mode===v},l))))),
-  h("div",{class:"small muted",style:"margin-top:6px"},"On a second screen, full screen is a borderless window that covers it, which behaves the same for play."));
+ const EMU_FAMILY={retroarch:["🧩","All-in-one"],mesen:["🍄","Nintendo"],bsnes:["🍄","Nintendo"],snes9x:["🍄","Nintendo"],mupen:["🍄","Nintendo"],mgba:["🍄","Nintendo"],melonds:["🍄","Nintendo"],azahar:["🍄","Nintendo"],citra:["🍄","Nintendo"],dolphin:["🍄","Nintendo"],
+  duckstation:["🎮","PlayStation"],pcsx2:["🎮","PlayStation"],ppsspp:["🎮","PlayStation"],rpcs3:["🎮","PlayStation"],xemu:["❎","Xbox"],xenia:["❎","Xbox"]};
+ const EMU_ICON={retroarch:"snes",mesen:"nes",bsnes:"snes",snes9x:"snes",mupen:"n64",mgba:"gba",melonds:"ds",azahar:"3ds",citra:"3ds",dolphin:"gamecube",duckstation:"ps1",pcsx2:"ps2",ppsspp:"psp",rpcs3:"ps3",xemu:"xbox",xenia:"x360"};
+ const MODES=[["ask","❔","Ask"],["fullscreen","⛶","Full screen"],["windowed","🗗","Window"]];
+ const setMode=async(e,mode,quiet)=>{const r=await act(()=>api("display_prefs",{emulator:e.id,mode}));if(r){e.mode=mode;if(!quiet)toast(e.name+": "+MODES.find(x=>x[0]===mode)[2])}return r};
+ const modeRow=e=>{const seg=h("div",{class:"segmented small",role:"radiogroup","aria-label":"How "+e.name+" opens"});
+  const paint=()=>seg.replaceChildren(...MODES.map(([v,ic,l])=>h("button",{type:"button",role:"radio","aria-checked":String(e.mode===v),class:e.mode===v?"on":"",title:l,onclick:async()=>{if(await setMode(e,v))paint()}},h("span",{"aria-hidden":"true"},ic)," "+l)));paint();
+  return h("div",{class:"emrow"},consoleIcon(EMU_ICON[e.id]||"pc",24),h("b",{},e.name),seg)};
+ const fams={};dp.emulators.forEach(e=>{const f=(EMU_FAMILY[e.id]||["🕹️","Other"]);(fams[f[1]]=fams[f[1]]||{icon:f[0],list:[]}).list.push(e)});
+ const whereBody=()=>[dp.monitors.length>1?h("div",{class:"row",style:"gap:10px;margin:2px 0 10px"},h("b",{},"🖥️ Screen"),h("select",{"aria-label":"Screen for games",onchange:async e=>{const r=await act(()=>api("display_prefs",{monitor:e.target.value}));if(r)toast("Games will open on "+(e.target.value?"that screen":"the screen Legacy Player is on"))}},
+    h("option",{value:"",selected:!dp.monitor},"Automatic: the screen Legacy Player is on"),...dp.monitors.map(mn=>h("option",{value:String(mn.index),selected:String(dp.monitor)===String(mn.index)},mn.label)))):null,
+   h("div",{class:"row",style:"gap:8px;margin-bottom:8px"},h("span",{class:"small muted"},"Set every emulator to:"),...MODES.map(([v,ic,l])=>h("button",{type:"button",class:"btn small",onclick:async()=>{for(const e of dp.emulators)await setMode(e,v,true);toast("Every emulator: "+l);go()}},ic+" "+l))),
+   h("div",{class:"emfams"},...Object.entries(fams).map(([name,f])=>h("div",{class:"emfam"},h("div",{class:"emfh"},h("span",{"aria-hidden":"true"},f.icon),name),...f.list.map(modeRow)))),
+   h("p",{class:"small muted",style:"margin:8px 0 0"},"Ask shows a short question when a game starts. On a second screen, full screen is a borderless window covering it.")];
  m.append(h("h2",{},"Display and video"),
-  h("div",{class:"why"},"Choose how games look once, and Legacy Player applies it each time a game opens. RetroArch gets every choice. Other emulators only get “start full screen”; their own graphics options (resolution, shaders, 3D) live inside each emulator and it remembers them."),
-  whereCard,
-  h("div",{class:"vgrid"},h("div",{},h("h3",{class:"sect",style:"margin-top:0"},"1. For every console"),tiles),h("div",{},h("h3",{class:"sect",style:"margin-top:0"},"What it looks like"),pvAll.el)),
-  h("h3",{class:"sect"},"2. Pick a console to set up differently"),
+  h("div",{class:"why"},"Set how games look and where they open, then try it on the test bench. RetroArch gets every picture choice; other emulators get full screen or window, and keep their own graphics options."),
+  fold("disp.where","Where games open",whereBody,{icon:"🖥️",desc:"Full screen or a window, per emulator, and which screen"}),
+  fold("disp.picture","Picture for every console",()=>tiles,{icon:"✨",desc:"Sharp pixels, shape, smoothing, vsync"}),
+  fold("disp.bench","Test bench",()=>bench.el,{icon:"🧪",desc:"Try the settings on a game before you play"}),
+  h("h3",{class:"sect"},"🎛️ One console set up differently"),
   h("div",{class:"conbar"},...d.consoles.map(c=>{const own=Object.keys(c.own||{}).length;return conChip(c.id,c.name,null,cur===c.id,()=>{S.dispConsole=cur===c.id?null:c.id;go()},own?h("span",{class:"cust",title:"Has its own choices"},own+" custom"):null)})));
+ setTimeout(()=>bench.update(),50);
  const c=cur&&d.consoles.find(x=>x.id===cur);
  if(!c){const custom=d.consoles.filter(x=>Object.keys(x.own||{}).length);
   m.append(h("div",{class:"card vhint"},conSprite("all",44),h("div",{},h("b",{},"Everything follows the settings above."),h("div",{class:"small muted"},custom.length?"Customized: "+custom.map(x=>x.name).join(", ")+".":"Pick a console above if one of them should look different."))));return}
@@ -3770,6 +4178,80 @@ async function viewDisplay(m){
     h("button",{class:"btn",onclick:()=>{S.ctrl=c.id;nav("controllers")}},c.pad_layout_customized?"Controller layout (custom)":"Controller layout"))),
   h("div",{class:"vpbody"},h("div",{},...F.map(seg)),pvC.el)))}
 
+
+/* ================= the test bench (Display and video): pick a game, the disc tray closes, press Start and a demo runs
+   at that console's real resolution and shape with the picture settings applied live. It is drawn by Legacy Player
+   (no game file is read and no emulator runs in the page); "Test in the real emulator" opens the game itself in a
+   window with the same settings. ================= */
+const NATIVE={atari:[160,192,4/3],nes:[256,240,4/3],snes:[256,224,4/3],genesis:[320,224,4/3],gb:[160,144,10/9],gbc:[160,144,10/9],gba:[240,160,3/2],
+ n64:[320,240,4/3],ps1:[320,240,4/3],ds:[256,384,2/3],"3ds":[400,480,5/6],psp:[480,272,16/9],gamecube:[640,480,4/3],wii:[640,480,4/3],ps2:[640,448,4/3],
+ xbox:[640,480,4/3],x360:[1280,720,16/9],ps3:[1280,720,16/9],pc:[1280,720,16/9]};
+function testBench(getVideo,games){
+ const st={game:null,running:false,t0:0,raf:0,res:"fit"};
+ const pick=h("select",{"aria-label":"Game to test"},h("option",{value:""},"Pick a game to test…"),...games.slice(0,500).map(g=>h("option",{value:g.id,"data-con":g.console},g.title+" · "+(g.console_name||g.console))));
+ const resSel=h("select",{"aria-label":"Preview size"},...[["fit","Fit the window"],["1","Native size (1×)"],["2","2×"],["3","3×"],["4","4×"]].map(([v,l])=>h("option",{value:v},l)));
+ const startBtn=h("button",{type:"button",class:"btn primary",disabled:true},"▶ Start");
+ const bigBtn=h("button",{type:"button",class:"btn",title:"Fill the screen with the preview (Esc to come back)"},"⛶ Full view");
+ const realBtn=h("button",{type:"button",class:"btn",disabled:true,title:"Opens the game itself in its emulator, in a window, with these settings"},"🎮 Test in the real emulator");
+ const cv=h("canvas",{class:"tbcv",width:256,height:240,"aria-label":"Test picture"});
+ const tear=h("div",{class:"tbtear"});
+ const label=h("div",{class:"tblabel"},"Insert a disc");
+ const scr=h("div",{class:"tbscreen"},cv,tear,label);
+ const winbar=h("div",{class:"tbwin"},h("span",{},"Game window"),h("b",{},"– □ ✕"));
+ const monitor=h("div",{class:"tbmon"},winbar,scr);
+ const keys=["◀","▶","A","B","START"].map(k=>h("span",{class:"tbkey"},k));
+ const hud=h("div",{class:"tbhud","aria-hidden":"true"},...keys);
+ const disc=h("div",{class:"tbdisc"});
+ const drive=h("div",{class:"tbdrive open",title:"The disc drive: it opens while you pick a game"},h("div",{class:"tbtray"},disc),h("div",{class:"tbslot"}),h("span",{class:"tbled"}));
+ const info=h("div",{class:"small muted tbinfo"},"Pick a game: the tray closes, then press Start.");
+ const wrap=h("div",{class:"tbench"},h("div",{class:"tbbar"},pick,resSel,startBtn,bigBtn,realBtn),monitor,h("div",{class:"tbbottom"},drive,hud),info);
+ const game=()=>games.find(g=>g.id===st.game);
+ const dims=()=>{const g=game();return NATIVE[g&&g.console]||[256,240,4/3]};
+ const layout=()=>{const v=getVideo(),[w,hh,ar]=dims();cv.width=w;cv.height=hh;
+  const box=scr.getBoundingClientRect(),W=Math.max(50,box.width),H=Math.max(50,box.height);
+  let dw,dh;const shape=v.keep_shape?ar:W/H;
+  if(st.res!=="fit"){const k=+st.res;dw=w*k*(v.keep_shape?ar/(w/hh):1);dh=hh*k;const f=Math.min(1,W/dw,H/dh);dw*=f;dh*=f}
+  else if(v.integer){const k=Math.max(1,Math.floor(Math.min(W/(hh*shape),H/hh)));dh=hh*k;dw=dh*shape;if(dw>W){dw=W;dh=dw/shape}}
+  else{dh=H;dw=dh*shape;if(dw>W){dw=W;dh=dw/shape}}
+  cv.style.width=Math.round(dw)+"px";cv.style.height=Math.round(dh)+"px";cv.style.imageRendering=v.smooth?"auto":"pixelated";
+  monitor.classList.toggle("full",!!v.fullscreen);winbar.style.display=v.fullscreen?"none":"flex";
+  info.textContent=game()?(game().console_name||game().console)+" draws "+w+"×"+hh+" pixels. "+(v.integer?"Sharp pixels: scaled in whole steps. ":"Scaled to fit. ")+(v.keep_shape?"Its own shape is kept. ":"Stretched to the window. ")+(v.smooth?"Smoothed. ":"Hard pixels. ")+(v.vsync?"No tearing.":"Vsync off: watch for the tear line."):"Pick a game: the tray closes, then press Start."};
+ /* the demo: an attract screen, Start is pressed, then Martin runs and jumps over blocks and grabs coins */
+ const press=(k,on)=>{const el=keys[["◀","▶","A","B","START"].indexOf(k)];if(el)el.classList.toggle("on",on)};
+ const draw=now=>{if(!st.running)return;const t=(now-st.t0)/1000,c=cv.getContext("2d"),W=cv.width,H=cv.height,u=Math.max(1,Math.round(H/240));
+  c.imageSmoothingEnabled=false;
+  const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#6ec6ff");sky.addColorStop(1,"#d6f1ff");c.fillStyle=sky;c.fillRect(0,0,W,H);
+  const scroll=t<3?0:(t-3)*40*u;
+  c.fillStyle="#7cc46a";for(let i=-1;i<W/(60*u)+2;i++){const x=((i*60*u-scroll*0.3)%(W+60*u)+W+60*u)%(W+60*u)-60*u;c.beginPath();c.arc(x,H*0.72,40*u,Math.PI,0);c.fill()}
+  c.fillStyle="#3f8f3a";c.fillRect(0,H*0.78,W,H*0.22);c.fillStyle="#5aa83f";for(let x=-(scroll%(16*u));x<W;x+=16*u)c.fillRect(Math.round(x),Math.round(H*0.78),8*u,4*u);
+  for(let i=0;i<6;i++){const bx=((i*120*u+90*u-scroll)%(W+240*u)+W+240*u)%(W+240*u)-60*u;c.fillStyle="#c97a2b";c.fillRect(bx,H*0.78-14*u,14*u,14*u);c.fillStyle="#8a4f17";c.fillRect(bx+2*u,H*0.78-12*u,10*u,2*u);
+   const cy=H*0.5+Math.sin(t*3+i)*4*u;c.fillStyle="#ffd23f";c.fillRect(bx+3*u,cy,8*u,10*u);c.fillStyle="#fff6";c.fillRect(bx+4*u,cy+1*u,2*u,6*u)}
+  const rows=dressMartin(MARTIN),ps=Math.max(1,Math.round(1.6*u));
+  let jump=0;const phase=(t-3)%2.4;if(t>3&&phase<0.6)jump=Math.sin(phase/0.6*Math.PI)*36*u;
+  const mx=Math.round(W*0.25),my=Math.round(H*0.78-rows.length*ps-jump+(t>3&&!jump?Math.abs(Math.sin(t*12))*u:0));
+  rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=="."){c.fillStyle=PAL[ch]||"#000";c.fillRect(mx+x*ps,my+y*ps,ps,ps)}}));
+  c.textAlign="center";c.textBaseline="middle";
+  if(t<3){c.fillStyle="#0008";c.fillRect(0,H*0.18,W,H*0.22);c.fillStyle="#fff";c.font=`bold ${Math.max(10,Math.round(H/14))}px ui-monospace,Consolas,monospace`;
+   c.fillText((game()?game().title:"LEGACY PLAYER").slice(0,26).toUpperCase(),W/2,H*0.26);
+   if(Math.floor(t*2)%2===0){c.font=`bold ${Math.max(8,Math.round(H/20))}px ui-monospace,Consolas,monospace`;c.fillText("PRESS START",W/2,H*0.34)}}
+  else{c.fillStyle="#fff";c.font=`bold ${Math.max(8,Math.round(H/22))}px ui-monospace,Consolas,monospace`;c.textAlign="left";c.fillText("SCORE "+String(Math.floor((t-3)*120)).padStart(6,"0"),6*u,10*u)}
+  press("START",t>2.6&&t<3.1);press("▶",t>3);press("A",t>3&&phase<0.25);press("B",t>3&&Math.floor(t*1.3)%5===0);
+  const v=getVideo();tear.style.display=!v.vsync&&t>3&&Math.floor(t*3)%4===0?"block":"none";if(tear.style.display==="block")tear.style.top=(30+Math.sin(t*7)*25)+"%";
+  st.raf=requestAnimationFrame(draw)};
+ const stop=()=>{st.running=false;cancelAnimationFrame(st.raf);keys.forEach(k=>k.classList.remove("on"));tear.style.display="none";startBtn.textContent="▶ Start"};
+ const start=()=>{if(!st.game)return;st.running=true;st.t0=performance.now();label.style.display="none";startBtn.textContent="■ Stop";layout();st.raf=requestAnimationFrame(draw)};
+ pick.addEventListener("focus",()=>drive.classList.add("open"));
+ pick.addEventListener("change",()=>{stop();st.game=pick.value||null;drive.classList.toggle("open",!st.game);drive.classList.toggle("loaded",!!st.game);
+  startBtn.disabled=realBtn.disabled=!st.game;label.style.display="";label.textContent=st.game?"Ready: press Start":"Insert a disc";layout()});
+ resSel.addEventListener("change",()=>{st.res=resSel.value;layout()});
+ startBtn.onclick=()=>st.running?stop():start();
+ bigBtn.onclick=()=>{const el=monitor;(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>monitor.classList.toggle("max"));setTimeout(layout,250)};
+ document.addEventListener("fullscreenchange",()=>setTimeout(layout,100));
+ realBtn.onclick=async()=>{const g=game();if(!g)return;const v=getVideo();
+  await autoAssignPads();const r=await act(()=>api("launch",{id:g.id,display:{mode:v.fullscreen?"fullscreen":"windowed",video:v}}));if(r&&r.launched)toast("Opening "+r.launched+" in "+r.emulator+" with these settings")};
+ new ResizeObserver(()=>layout()).observe(scr);
+ const obs=new MutationObserver(()=>{if(!wrap.isConnected){stop();obs.disconnect()}});setTimeout(()=>obs.observe(document.getElementById("main")||document.body,{childList:true}),0);
+ return{el:wrap,update:layout}}
 /* ================= Permissions: everything that goes online or changes this computer, each with its own yes ================= */
 const PRIVACY_INTRO="Legacy Player doesn't collect data: no analytics, no tracking, no account, nothing sold. Everything below reaches outside this computer or changes something on it. Each one is off until you allow it, here or in the box that opens the first time you use it, and you can turn any of them off again.";
 const PERM_STATE={allowed:["Allowed","on"],declined:["Not allowed",""],undecided:["Not allowed",""],changed:["Needs a new look","look"]};
@@ -4027,9 +4509,8 @@ async function viewFriends(m){
    h("p",{class:"small"},(d.mode==="server"?"Your friends list is on "+(d.where_label||"your multiplayer server")+", but Legacy Player does not contact it until you allow it. Nothing has been sent.":"A friends link is set ("+(d.server||"")+"), but Legacy Player does not contact the friends service until you allow it. Nothing has been sent.")),
    h("div",{class:"row"},h("button",{class:"btn primary",onclick:async()=>{if(await consentAsk("friends"))go()}},"Read what it sends and allow it"),
     h("button",{class:"btn",onclick:()=>nav("privacy")},"Open Permissions"))));return}
- const box=h("div",{});m.append(h("h2",{},"Friends"),box);
+ const box=h("div",{});m.append(box);
  let tab=S.friendTab||"",sel=S.friendSel||null,inbox=null,thread=null,busy=false,problem="";
- if(tab==="requests")tab="incoming";
  const isGroup=()=>!!sel&&sel.startsWith("g:"),gidOf=()=>sel.slice(2);
  const incoming=x=>x?x.requests.length+x.invites.length+(x.unread||0):0;
  const setTab=t=>{tab=S.friendTab=t;draw()};
@@ -4058,30 +4539,40 @@ async function viewFriends(m){
   h("div",{class:"small",style:"margin:6px 0"},h("div",{class:"safety"},code||"(not available yet)"),
    h("p",{class:"muted",style:"margin:6px 0 0"},"Only "+who+" and you can read these messages; the friends service stores them sealed. Compare this code with "+who+" in person or on a call: if it is the same on both screens, nobody is in between.")));
  /* ---- Incoming: requests, invites and new messages in one place ---- */
- const incomingTab=()=>{const convs=inbox.conversations.filter(c=>c.unread),groups=inbox.groups.filter(g=>g.unread);
-  const nothing=!inbox.requests.length&&!inbox.invites.length&&!convs.length&&!groups.length;
+ const incomingTab=(parts)=>{const P=new Set(parts||["requests","invites","messages","sent"]);const convs=inbox.conversations.filter(c=>c.unread),groups=inbox.groups.filter(g=>g.unread);
+  const nothing=!(P.has("requests")&&inbox.requests.length)&&!(P.has("invites")&&inbox.invites.length)&&!(P.has("messages")&&(convs.length||groups.length))&&!(P.has("sent")&&inbox.sent.length);
+  const quiet=P.size>2?"Nothing new. Friend requests, invites to play and new messages show up here.":P.has("invites")?"No invites right now. When a friend invites you to play, it shows up here with a Join button.":"No friend requests right now. Give friends your code (the eye at the top right) so they can add you.";
   return h("div",{},
-   nothing?h("div",{class:"card"},h("p",{class:"muted",style:"margin:0"},"Nothing new. Friend requests, invites to play and new messages show up here.")):null,
-   inbox.requests.length?h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Friend requests ",h("span",{class:"badge"},inbox.requests.length)),...inbox.requests.map(r=>h("div",{class:"frow"},h("span",{class:"nm grow"},r.name),
+   nothing?h("div",{class:"card"},h("p",{class:"muted",style:"margin:0"},quiet)):null,
+   P.has("requests")&&inbox.requests.length?h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Friend requests ",h("span",{class:"badge"},inbox.requests.length)),...inbox.requests.map(r=>h("div",{class:"frow"},h("span",{class:"nm grow"},r.name),
     h("button",{class:"btn good small",onclick:()=>call({action:"decide",from:r.id,accept:true},"You and "+r.name+" are friends")},"Accept"),h("button",{class:"btn small",onclick:()=>call({action:"decide",from:r.id,accept:false},"Declined")},"Decline"),h("button",{class:"btn small",onclick:()=>report(r.id,r.name)},"Report"),h("button",{class:"btn small bad",onclick:()=>block(r.id,r.name)},"Block")))):null,
-   inbox.invites.length?h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Invited to play ",h("span",{class:"badge"},inbox.invites.length)),...inbox.invites.map(i=>h("div",{class:"frow"},h("div",{class:"grow"},h("div",{class:"nm"},i.name+" · "+(i.game||"a game")),h("div",{class:"st"},"Sent "+ago(i.at)+(i.server_code?" · on their server":""))),
+   P.has("invites")&&inbox.invites.length?h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Invited to play ",h("span",{class:"badge"},inbox.invites.length)),...inbox.invites.map(i=>h("div",{class:"frow"},h("div",{class:"grow"},h("div",{class:"nm"},i.name+" · "+(i.game||"a game")),h("div",{class:"st"},"Sent "+ago(i.at)+(i.server_code?" · on their server":""))),
     h("button",{class:"btn primary small",onclick:()=>joinInvite(i)},"Join"),h("button",{class:"btn small",onclick:()=>call({action:"dismiss",from:i.from})},"Dismiss"),h("button",{class:"btn small",onclick:()=>report(i.from,i.name)},"Report"),h("button",{class:"btn small bad",onclick:()=>block(i.from,i.name)},"Block")))):null,
-   convs.length||groups.length?h("div",{class:"card"},h("div",{class:"row"},h("h3",{class:"grow",style:"margin:0"},"New messages ",h("span",{class:"badge"},inbox.unread||0)),h("button",{class:"btn small",onclick:()=>call({action:"read_all"},"All marked read")},"Mark all read")),
+   P.has("messages")&&(convs.length||groups.length)?h("div",{class:"card"},h("div",{class:"row"},h("h3",{class:"grow",style:"margin:0"},"New messages ",h("span",{class:"badge"},inbox.unread||0)),h("button",{class:"btn small",onclick:()=>call({action:"read_all"},"All marked read")},"Mark all read")),
     ...groups.map(g=>h("div",{class:"conv unread",role:"button",tabindex:0,onclick:()=>openGroup(g.id),onkeydown:e=>{if(e.key==="Enter")openGroup(g.id)}},h("span",{class:"gicon","aria-hidden":"true"},"G"),h("div",{class:"cwho"},h("div",{class:"nm"},g.name,h("span",{class:"unread",style:"margin-left:8px"},g.unread)),h("div",{class:"last"},(g.last_name?g.last_name+": ":"")+g.last)),h("span",{class:"when"},ago(g.at)))),
     ...convs.map(c=>h("div",{class:"conv unread",role:"button",tabindex:0,onclick:()=>openChat(c.id),onkeydown:e=>{if(e.key==="Enter")openChat(c.id)}},pres(c.online),h("div",{class:"cwho"},h("div",{class:"nm"},c.name,h("span",{class:"unread",style:"margin-left:8px"},c.unread)),h("div",{class:"last"},c.last)),h("span",{class:"when"},ago(c.at))))):null,
-   inbox.sent.length?h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Waiting on others"),h("p",{class:"small muted"},"Friend requests you sent. You see their name once they say yes."),...inbox.sent.map(r=>h("div",{class:"frow"},h("span",{class:"nm grow"},r.name),h("span",{class:"st"},"waiting"),h("button",{class:"btn small",title:"Withdraw the request",onclick:()=>call({action:"remove",friend:r.id},"Request withdrawn")},"Withdraw")))):null)};
+   P.has("sent")&&inbox.sent.length?h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Waiting on others"),h("p",{class:"small muted"},"Friend requests you sent. You see their name once they say yes."),...inbox.sent.map(r=>h("div",{class:"frow"},h("span",{class:"nm grow"},r.name),h("span",{class:"st"},"waiting"),h("button",{class:"btn small",title:"Withdraw the request",onclick:()=>call({action:"remove",friend:r.id},"Request withdrawn")},"Withdraw")))):null)};
+ /* ---- Overview: who is around, what they play, and everything waiting for you ---- */
+ const overviewTab=()=>{const on=inbox.friends.filter(f=>f.online),playing=on.filter(f=>f.room||f.status);
+  const tile=(ic,n,label,t)=>h("button",{type:"button",class:"ftile",onclick:()=>setTab(t)},h("span",{class:"fti","aria-hidden":"true"},ic),h("b",{},String(n)),h("span",{},label));
+  return h("div",{},h("div",{class:"ftiles"},tile("🟢",on.length,on.length===1?"friend online":"friends online","friends"),tile("💬",inbox.unread||0,"unread messages","inbox"),
+    tile("🤝",inbox.requests.length,"friend requests","requests"),tile("🎮",inbox.invites.length,"invites to play","invites")),
+   h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Online now"),on.length?h("div",{},...on.map(f=>h("div",{class:"frow"},pres(true),h("div",{class:"grow"},h("div",{class:"nm"},f.name),h("div",{class:"st"},f.room?"In a room: "+(f.room.game||"a game"):f.status||"Online")),
+     h("button",{class:"btn small",onclick:()=>openChat(f.id)},"Message"),f.room&&(f.room.server_code||f.room.same_server)?h("button",{class:"btn good small",onclick:()=>joinInvite({from:f.id,name:f.name,game:f.room.game,invite_code:f.room.invite_code,server_code:f.room.server_code})},"Join"):null)))
+    :h("p",{class:"muted small",style:"margin:0"},inbox.friends.length?"None of your friends are online right now.":"No friends yet. Open Friends to add someone with their code.")),
+   incomingTab())};
  /* ---- Friends ---- */
  const friendsTab=()=>{const me=inbox.me;
   const codeIn=h("input",{type:"text",placeholder:"Friend's code, e.g. MK7Q-4X2P-9HTA",maxlength:20,style:"width:260px","aria-label":"Friend's code",onkeydown:e=>{if(e.key==="Enter")addBtn.click()}});
   const addBtn=h("button",{class:"btn good",onclick:async()=>{if(!codeIn.value.trim()){toast("Type your friend's code first","warn");return}const r=await call({action:"request",code:codeIn.value});if(r){codeIn.value="";toast(r.inbox.friends.length&&r.already?"You are already friends":"Request sent. They see it under Incoming.");draw()}}},"Add friend");
   return h("div",{class:"fr"},
-   h("div",{},h("div",{class:"card"},h("div",{class:"row"},h("div",{class:"grow"},h("div",{class:"small muted"},"Your friend code"),h("span",{class:"code mid"},me.code)),h("button",{class:"btn",onclick:()=>copyText(me.code,"Friend code copied")},"Copy")),
+   h("div",{},h("div",{class:"card"},h("h3",{style:"margin-top:0"},"🤝 Add a friend"),h("div",{class:"row"},codeIn,addBtn),
+     h("p",{class:"small muted",style:"margin:8px 0 0"},"Ask for their friend code. Yours is behind the eye at the top right: click it to show and copy it."),
      h("p",{class:"small muted",style:"margin:8px 0 0"},"You appear as "+me.name+". "+(d.share_room?"Friends see the room you host and can join it.":"Friends don't see your room.")+" Only friends can message or invite you, and messages are end-to-end encrypted."),
      ...[["presence","friends_presence","Show friends what I'm playing"],["room","friends_share_room","Share the room I host with friends (it carries my server code)"]].map(([k,item,label])=>
       h("label",{class:"small",style:"display:flex;gap:10px;margin-top:8px"},h("input",{type:"checkbox",checked:!!(d.permissions&&d.permissions[k]),onchange:async e=>{const want=e.target.checked;e.target.checked=!want;
         const ok=want?await consentAsk(item):!!await act(()=>api("consent",{action:"decide",item,decision:"decline",how:"page"}));if(ok){toast(want?label+": on":label+": off");refresh()}}}),h("span",{},label))),
      h("label",{class:"small",style:"display:flex;gap:10px;margin-top:8px"},h("input",{type:"checkbox",checked:inbox.requests_open!==false,onchange:async e=>{const r=await act(()=>api("settings",{key:"friends_requests_open",value:e.target.checked}));if(r){S.settings=r.values;toast(e.target.checked?"People with your code can send you requests":"New friend requests are turned off");refresh()}}}),h("span",{},"Let people with my code send me friend requests")),
-     h("div",{class:"row",style:"margin-top:10px"},codeIn,addBtn),
      inbox.sent.length?h("p",{class:"small muted",style:"margin:8px 0 0"},"Waiting for an answer from: "+inbox.sent.map(x=>x.name).join(", ")):null),
     d.moderator||d.hosting||d.mode==="server"?null:h("details",{class:"fold",style:"margin-top:12px"},h("summary",{class:"small muted"},"I help moderate this service"),modLoginCard(async()=>{d=await api("friends",{action:"status"});setTab("moderation")})),
     h("details",{class:"fold",style:"margin-top:12px"},h("summary",{class:"small muted"},"Your encryption key"),h("div",{class:"card",style:"margin-top:6px"},
@@ -4163,10 +4654,16 @@ async function viewFriends(m){
     h("div",{class:"row"},h("button",{class:"btn",onclick:refresh},"Try again"),d.mode==="server"?h("button",{class:"btn",onclick:()=>nav("servers")},"Servers"):null,h("button",{class:"btn",onclick:()=>nav("settings","friends")},"Friends settings"))));return}
   if(!inbox){box.replaceChildren(h("div",{class:"card"},h("span",{class:"spin"}),"Reaching the friends service…"));return}
   const tb=(id,label,n)=>h("button",{class:"chip"+(tab===id?" on":""),role:"tab","aria-selected":String(tab===id),onclick:()=>setTab(id)},label,n?h("span",{class:"n"},n):null);
-  if((tab==="service"&&!d.hosting)||(tab==="moderation"&&!d.moderator)||!tab)tab=S.friendTab=incoming(inbox)?"incoming":"friends";
-  box.replaceChildren(modBanner(),d.where?h("p",{class:"small muted",style:"margin:0 0 8px"},d.where):null,h("div",{class:"ftabs",role:"tablist"},tb("incoming","Incoming",incoming(inbox)),tb("friends","Friends",0),tb("inbox","Inbox",(inbox.unread||0)),tb("blocked","Blocked",0),
+  if((tab==="service"&&!d.hosting)||(tab==="moderation"&&!d.moderator)||!tab||tab==="incoming")tab=S.friendTab="overview";
+  const nOn=inbox.friends.filter(f=>f.online).length,nOff=inbox.friends.length-nOn;
+  const fhead=h("div",{class:"fhead"},h("h2",{style:"margin:0"},"Friends"),
+   h("div",{class:"fcount"},h("span",{class:"fc"},inbox.friends.length+" friend"+(inbox.friends.length===1?"":"s")),
+    h("span",{class:"fc on",title:nOn+" active: online right now"},h("span",{class:"pres on"}),nOn+" active"),
+    h("span",{class:"fc",title:nOff+" inactive: offline"},h("span",{class:"pres"}),nOff+" inactive")),
+   inbox.me&&inbox.me.code?h("div",{class:"fmycode"},friendCodeChip(inbox.me.code)):h("span",{}));
+  box.replaceChildren(fhead,modBanner(),d.where?h("p",{class:"small muted",style:"margin:0 0 8px"},d.where):null,h("div",{class:"ftabs",role:"tablist"},tb("overview","Overview",0),tb("friends","Friends",0),tb("inbox","Messages",(inbox.unread||0)),tb("requests","Requests",inbox.requests.length),tb("invites","Invites",inbox.invites.length),tb("blocked","Blocked",0),
     d.hosting?tb("service","Your service",0):null,d.moderator?tb("moderation","Moderation",S.modOpen||0):null),
-   ({incoming:incomingTab,friends:friendsTab,inbox:inboxTab,blocked:blockedTab,service:()=>hostPanel(()=>{d.hosting=false;go()}),moderation:()=>modPanel(async()=>{d=await api("friends",{action:"status"});setTab("friends")})}[tab]||friendsTab)());
+   ({overview:overviewTab,requests:()=>incomingTab(["requests","sent"]),invites:()=>incomingTab(["invites"]),friends:friendsTab,inbox:inboxTab,blocked:blockedTab,service:()=>hostPanel(()=>{d.hosting=false;go()}),moderation:()=>modPanel(async()=>{d=await api("friends",{action:"status"});setTab("friends")})}[tab]||friendsTab)());
   const ms=box.querySelector(".msgs");if(ms)ms.scrollTop=ms.scrollHeight};
  draw();await refresh();if(sel&&tab==="inbox")openChat(sel);
  clearInterval(S.friendsTimer);S.friendsTimer=setInterval(()=>{if(S.tab!=="friends"){clearInterval(S.friendsTimer);return}const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.value)return;if(document.querySelector(".modal"))return;refresh()},12000)}
@@ -4296,28 +4793,72 @@ document.addEventListener("selectstart",e=>{const t=e.target&&e.target.closest?e
 /* a click or double-click on these must never leave a selection behind (it pops up the browser's own mini menu) */
 document.addEventListener("pointerup",e=>{const t=e.target&&e.target.closest?e.target:null;if(t&&t.closest(".office,.docspot,.martin,.pet,#brand,.hero,.doc,.flash,.case,.ecard,.px,.chip,.btn")){const sel=getSelection();if(sel&&!sel.isCollapsed)sel.removeAllRanges()}});
 
+/* Keyboard mapping, laid out like the controller mapping: the same boxes (D-Pad, Buttons, Shoulders, System), click a box and
+   press the key. A key that is held lights its box, so the layout can be tried right here. */
+const KB_GROUPS=[["D-Pad",["up","down","left","right"]],["Buttons",["a","b","x","y"]],["Shoulders",["l","r"]],["System",["start","select"]]];
 function kbSection(){
- const box=h("div",{class:"card kbbox"});
- const draw=k=>{S.kb=k;paintInput();
-  const picked=k.layout;
-  const keysRow=k.roles.map(r=>{const b=h("button",{class:"keycap",type:"button",title:"Click, then press the key you want",onclick:()=>learn(r.id,b)},keyLabel(k.keys[r.id]));
-   return h("div",{class:"kbrow"},h("span",{},r.name),b)});
+ const box=h("div",{class:"card kbbox kbmap"});let fields={},learning=null;
+ const draw=k=>{S.kb=k;paintInput();fields={};
+  const picked=k.layout,names=Object.fromEntries(k.roles.map(r=>[r.id,r.name]));
+  const row=id=>{const f=h("button",{type:"button",class:"dm-f"+(picked==="custom"?" custom":""),"data-role":id,title:"Click, then press the key you want. Esc cancels.",onclick:()=>learn(id,f)},keyLabel(k.keys[id]));
+   fields[id]=f;return h("div",{class:"dm-r"},h("span",{class:"dm-l"},names[id]||id),f)};
   box.replaceChildren(
-   h("p",{class:"small muted",style:"margin:0 0 10px"},"Player 1 can play from the keyboard when no controller is plugged in (or alongside one). Pick a layout, or click a key below and press the one you want. Works with RetroArch."),
-   h("div",{class:"row",style:"gap:8px;margin-bottom:6px"},...Object.entries(k.presets).map(([id,p])=>h("button",{class:"btn"+(picked===id?" primary":""),onclick:async()=>{const r=await act(()=>api("keyboard",{layout:id}),"Keyboard layout: "+p.label);if(r)draw(r)}},p.label)),
-    h("span",{class:"badge"},picked==="custom"?"your own keys":"preset")),
-   picked!=="custom"&&k.presets[picked]?h("p",{class:"small muted",style:"margin:0 0 8px"},k.presets[picked].note):"",
-   h("div",{class:"kbgrid"},...keysRow))};
- const learn=(role,btn)=>{btn.textContent="Press a key…";btn.classList.add("learning");
-  const off=()=>{removeEventListener("keydown",on,true);btn.classList.remove("learning")};
+   h("div",{class:"dm-top"},h("h3",{class:"grow"},"⌨️ Keyboard mapping"),
+    h("div",{class:"segmented small",role:"group","aria-label":"Keyboard layout"},...Object.entries(k.presets).map(([id,p])=>h("button",{type:"button",class:picked===id?"on":"","aria-pressed":String(picked===id),onclick:async()=>{const r=await act(()=>api("keyboard",{layout:id}),"Keyboard layout: "+p.label);if(r)draw(r)}},p.label)),
+     h("button",{type:"button",class:picked==="custom"?"on":"","aria-pressed":String(picked==="custom"),title:"Click any box below and press a key",onclick:()=>{const f=fields.a;if(f)learn("a",f)}},"Your own"))),
+   h("p",{class:"small muted dm-status"},picked!=="custom"&&k.presets[picked]?k.presets[picked].note+" Click a box to change one key.":"Your own keys. Click a box, then press the key. Two buttons never share a key: picking a used key swaps them."),
+   h("div",{class:"dm-grid"},...KB_GROUPS.map(([t,ids])=>h("fieldset",{class:"dm-g"},h("legend",{},t),...ids.filter(id=>id in k.keys).map(row)))),
+   h("p",{class:"small muted",style:"margin:4px 0 0"},"Player 1 plays from the keyboard when no controller is plugged in, or alongside one. Hold a key to see its box light up. Works with RetroArch, and Dolphin when Legacy Player sets up its controls."))};
+ const learn=(role,btn)=>{if(learning)learning();btn.textContent="Press a key…";btn.classList.add("learning","listen");
+  const off=()=>{removeEventListener("keydown",on,true);btn.classList.remove("learning","listen");learning=null};
   const on=async e=>{e.preventDefault();e.stopPropagation();
    if(e.key==="Escape"){off();draw(S.kb);return}
    const name=kbKeyName(e);if(!name){toast("That key can't be used. Try a letter, number, arrow, Enter, Space, Tab, Shift, Ctrl or Alt.","warn");return}
    off();const keys={...S.kb.keys},old=keys[role];
    const other=Object.keys(keys).find(r=>r!==role&&keys[r]===name);if(other)keys[other]=old;   // swap so no two buttons share a key
    keys[role]=name;const r=await act(()=>api("keyboard",{layout:"custom",keys}));draw(r||S.kb)};
-  addEventListener("keydown",on,true)};
+  learning=off;addEventListener("keydown",on,true)};
+ const lite=(e,on)=>{if(learning||!box.isConnected)return;const name=kbKeyName(e);if(!name||!S.kb)return;
+  for(const[id,f]of Object.entries(fields))if(S.kb.keys[id]===name)f.classList.toggle("on",on)};
+ const kd=e=>{if(!box.isConnected){removeEventListener("keydown",kd);removeEventListener("keyup",ku);return}lite(e,true)},ku=e=>lite(e,false);
+ addEventListener("keydown",kd);addEventListener("keyup",ku);
  api("keyboard",{}).then(draw);return box}
+/* Who plays: Player 1 to 4 and the device each one uses. Player 1 always has the keyboard and mouse as well. */
+function playersPanel(){const box=h("div",{class:"card plist"});
+ const draw=()=>{const ps=livePads(),P=S.P||{players:{},profiles:{}},byKey={};ps.forEach(p=>byKey[padKey(p)]=p);
+  const rows=[1,2,3,4].map(n=>{const key=P.players[String(n)],p=key&&byKey[key],prof=key&&P.profiles[key];
+   const dev=p?padPrettyName(p.id):prof?prof.name+" (not connected)":n===1?"Keyboard & mouse":"Nobody yet";
+   const icon=p||prof?"🎮":n===1?"⌨️":"·";
+   return h("div",{class:"prow"+(p?" live":"")},h("span",{class:"pnum"},"P"+n),h("span",{class:"pic","aria-hidden":"true"},icon),
+    h("span",{class:"pdev"},dev,n===1&&(p||prof)?h("span",{class:"small muted"}," + keyboard & mouse"):""),
+    h("span",{class:"pdot "+(p||(!key&&n===1)?"on":"off"),title:p||(!key&&n===1)?"Ready":"Not connected"}))});
+  const free=ps.filter(p=>!Object.values(P.players).includes(padKey(p)));
+  box.replaceChildren(...rows,free.length?h("p",{class:"small muted",style:"margin:8px 0 0"},"Connected but not playing yet: "+free.map(p=>padPrettyName(p.id).slice(0,30)).join(", ")+
+   (S.settings&&S.settings.auto_input_setup===false?". Pick a player for it below.":". It becomes the next free player when a game starts, or pick one below.")):"")};
+ box.redraw=draw;draw();return box}
+/* The peripheral lab: try the keyboard, mouse, speakers and microphone. Nothing is recorded or sent anywhere. */
+function keyTester(){const keys=h("div",{class:"ktest",role:"status","aria-live":"polite"},h("span",{class:"muted small"},"Press keys: they show here."));const held=new Map();
+ const paint=()=>{keys.replaceChildren(...(held.size?[...held.values()].map(k=>h("span",{class:"kcap on"},k)):[h("span",{class:"muted small"},"Press keys: they show here.")]))};
+ const kd=e=>{if(!keys.isConnected){removeEventListener("keydown",kd,true);removeEventListener("keyup",ku,true);return}
+  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;held.set(e.code||e.key,e.key===" "?"Space":e.key.length===1?e.key.toUpperCase():e.key);paint()};
+ const ku=e=>{held.delete(e.code||e.key);paint()};
+ addEventListener("keydown",kd,true);addEventListener("keyup",ku,true);addEventListener("blur",()=>{held.clear();paint()});return keys}
+function mouseTester(){const dot=h("span",{class:"mdot"}),info=h("span",{class:"small muted"},"Move, click and scroll in the box.");
+ const btns=["Left","Middle","Right","Back","Forward"].map(n=>h("span",{class:"mb"},n));let wheel=0;
+ const pad=h("div",{class:"mpad",tabindex:"0","aria-label":"Mouse test area",
+  onpointermove:e=>{const r=pad.getBoundingClientRect();dot.style.left=(e.clientX-r.left)+"px";dot.style.top=(e.clientY-r.top)+"px";info.textContent="x "+Math.round(e.clientX-r.left)+" · y "+Math.round(e.clientY-r.top)+" · wheel "+wheel},
+  onpointerdown:e=>{const b=btns[e.button];if(b)b.classList.add("on")},onpointerup:e=>{const b=btns[e.button];if(b)b.classList.remove("on")},
+  onpointerleave:()=>btns.forEach(b=>b.classList.remove("on")),
+  oncontextmenu:e=>e.preventDefault(),onauxclick:e=>e.preventDefault(),
+  onwheel:e=>{e.preventDefault();wheel+=e.deltaY>0?1:-1;info.textContent="wheel "+wheel}},dot);
+ return h("div",{class:"mtest"},pad,h("div",{class:"row",style:"gap:6px;margin-top:6px"},...btns,info))}
+function peripheralLab(live){
+ return h("div",{class:"lab"},
+  h("div",{class:"labcell"},h("h4",{},"🎮 Controllers"),h("p",{class:"small muted"},"Press buttons on any pad: player 1's presses show as console buttons."),live,
+   h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn small",title:"Shows what each controller sends and where each press goes. Also: hold Back + Y for 2 seconds.",onclick:()=>padDebug(!PADHUB.dbg)},"Input check"))),
+  h("div",{class:"labcell"},h("h4",{},"⌨️ Keyboard"),keyTester()),
+  h("div",{class:"labcell"},h("h4",{},"🖱️ Mouse"),mouseTester()),
+  h("div",{class:"labcell wide"},h("h4",{},"🔊 Speakers and 🎙️ microphone"),audioLab()))}
 function inputBanner(){const ps=livePads(),kb=S.kb;
  return h("div",{class:"inbanner "+(ps.length?"ok":"warn")},ps.length?"Controller connected: "+ps.map(p=>padPrettyName(p.id).slice(0,40)).join(", "):"No controller detected. Plug one in and press a button on it, or play with the keyboard ("+(kb?kb.name:"Classic")+" layout, set below).")}
 
@@ -4354,9 +4895,97 @@ async function homeArtTip(){
 /* a notice from the app: friends news opens the Friends page when clicked (that page shows its own news itself);
    a click on a tray balloon arrives as {nav} and just opens the page */
 function showNotice(x){if(x.nav){if(!TVM.on)nav(x.nav);return}if(!x.text)return;
+ addNote(x);
  if(x.kind==="friends"&&S.tab==="friends")return;
- const t=toast(x.text,x.level,x.page?9000:0);if(x.page&&t){t.style.cursor="pointer";t.title="Open "+(TAB_TITLES[x.page]||x.page);t.setAttribute("role","button");t.onclick=()=>{t.remove();if(x.page==="friends")S.friendTab="incoming";nav(x.page)}}
+ const t=toast(x.text,x.level,x.page?9000:0);if(x.page&&t){t.style.cursor="pointer";t.title="Open "+(TAB_TITLES[x.page]||x.page);t.setAttribute("role","button");t.onclick=()=>{t.remove();if(x.page==="friends")S.friendTab=friendTabFor(x.text);nav(x.page)}}
  if(/server/i.test(x.text))pingServer()}
+
+
+/* ================= themed dropdowns: every <select> in the app gets a button and a list drawn in the theme's own
+   colours. The real <select> stays (hidden) and keeps the value, so code that reads it or listens for "change" works
+   as before. Options with data-con show their console's icon. ================= */
+const DD={open:null};
+function ddClose(){if(DD.open){DD.open.list.remove();DD.open.btn.setAttribute("aria-expanded","false");DD.open=null}}
+function ddLabel(sel){const o=sel.options[sel.selectedIndex];return o?o.textContent:""}
+function ddPaint(w){const sel=w.__sel,btn=w.__btn,o=sel.options[sel.selectedIndex];
+ btn.replaceChildren(o&&o.dataset.con?consoleIcon(o.dataset.con,16):null,h("span",{class:"ddv"},o?o.textContent:"—"),h("span",{class:"ddc","aria-hidden":"true"},"▾"));
+ btn.disabled=sel.disabled;w.__idx=sel.selectedIndex;w.__n=sel.options.length}
+function ddOpen(w){ddClose();const sel=w.__sel,btn=w.__btn;if(sel.disabled)return;
+ const list=h("div",{class:"ddlist",role:"listbox",tabindex:"-1","aria-label":sel.getAttribute("aria-label")||""});
+ [...sel.options].forEach((o,i)=>{if(o.hidden)return;list.append(h("div",{class:"ddo"+(i===sel.selectedIndex?" on":"")+(o.disabled?" off":""),role:"option","aria-selected":String(i===sel.selectedIndex),"aria-disabled":String(o.disabled),"data-i":i,
+  onmousedown:e=>e.preventDefault(),onclick:()=>{if(o.disabled)return;ddPick(w,i)}},o.dataset.con?consoleIcon(o.dataset.con,16):null,h("span",{},o.textContent),i===sel.selectedIndex?h("span",{class:"ddk","aria-hidden":"true"},"✓"):null))});
+ document.body.append(list);const r=btn.getBoundingClientRect();const below=window.innerHeight-r.bottom;
+ list.style.minWidth=Math.max(r.width,140)+"px";list.style.left=Math.min(r.left,window.innerWidth-list.offsetWidth-8)+"px";
+ if(below<Math.min(list.scrollHeight,280)+12&&r.top>below){list.style.bottom=(window.innerHeight-r.top+4)+"px";list.style.maxHeight=Math.min(320,r.top-12)+"px"}
+ else{list.style.top=(r.bottom+4)+"px";list.style.maxHeight=Math.min(320,below-12)+"px"}
+ DD.open={w,list,btn,act:sel.selectedIndex};btn.setAttribute("aria-expanded","true");
+ const cur=list.querySelector(".ddo.on");if(cur)cur.scrollIntoView({block:"nearest"})}
+function ddPick(w,i){const sel=w.__sel;ddClose();if(sel.selectedIndex!==i){sel.selectedIndex=i;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}))}ddPaint(w);w.__btn.focus()}
+function ddMove(d){const o=DD.open;if(!o)return;const sel=o.w.__sel;let i=o.act;for(let k=0;k<sel.options.length;k++){i=(i+d+sel.options.length)%sel.options.length;if(!sel.options[i].disabled&&!sel.options[i].hidden)break}
+ o.act=i;o.list.querySelectorAll(".ddo").forEach(x=>x.classList.toggle("act",+x.dataset.i===i));const el=o.list.querySelector('.ddo[data-i="'+i+'"]');if(el)el.scrollIntoView({block:"nearest"})}
+function ddEnhance(sel){if(sel.__dd||sel.multiple||sel.closest(".noenhance")||OVERLAY)return;sel.__dd=true;
+ const w=h("span",{class:"ddwrap"+(sel.classList.contains("small")?" small":"")});const btn=h("button",{type:"button",class:"ddbtn","aria-haspopup":"listbox","aria-expanded":"false","aria-label":sel.getAttribute("aria-label")||sel.title||"",title:sel.title||""});
+ if(sel.style.width)w.style.width=sel.style.width;
+ sel.parentNode.insertBefore(w,sel);w.append(btn,sel);sel.classList.add("ddnative");sel.tabIndex=-1;sel.setAttribute("aria-hidden","true");
+ w.__sel=sel;w.__btn=btn;ddPaint(w);
+ btn.onclick=e=>{e.stopPropagation();DD.open&&DD.open.w===w?ddClose():ddOpen(w)};
+ btn.onkeydown=e=>{const open=DD.open&&DD.open.w===w;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();e.stopPropagation();if(!open)ddOpen(w);else ddMove(e.key==="ArrowDown"?1:-1)}
+  else if((e.key==="Enter"||e.key===" ")&&open){e.preventDefault();e.stopPropagation();ddPick(w,DD.open.act)}
+  else if(e.key==="Escape"&&open){e.preventDefault();e.stopPropagation();ddClose()}
+  else if(e.key.length===1&&/\S/.test(e.key)){const k=e.key.toLowerCase(),opts=[...sel.options];const i=opts.findIndex((o,j)=>j>sel.selectedIndex&&!o.disabled&&o.textContent.toLowerCase().startsWith(k));const j=i>=0?i:opts.findIndex(o=>!o.disabled&&o.textContent.toLowerCase().startsWith(k));if(j>=0){if(open){DD.open.act=j;ddMove(0)}else ddPick(w,j)}}};
+ sel.addEventListener("change",()=>ddPaint(w))}
+function ddScan(root){(root||document).querySelectorAll("select").forEach(ddEnhance)}
+if(!OVERLAY){
+ new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.tagName==="SELECT")ddEnhance(n);else if(n.querySelector)n.querySelectorAll("select").forEach(ddEnhance)}}).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener("click",e=>{if(DD.open&&!DD.open.list.contains(e.target))ddClose()});
+ window.addEventListener("resize",ddClose);document.addEventListener("scroll",e=>{if(DD.open&&!DD.open.list.contains(e.target))ddClose()},true);
+ /* code may change a select's value without an event: keep the buttons in step */
+ setInterval(()=>{document.querySelectorAll(".ddwrap").forEach(w=>{const sel=w.__sel;if(sel&&(sel.selectedIndex!==w.__idx||sel.options.length!==w.__n||sel.disabled!==w.__btn.disabled))ddPaint(w)})},400);
+ setTimeout(()=>ddScan(),0)}
+/* ================= notifications: everything the app announces lands here (the bell), newest first ================= */
+const NOTES={list:[],seen:0};
+try{const k=JSON.parse(sessionStorage.getItem("lp.notes")||"null");if(k&&Array.isArray(k.list)){NOTES.list=k.list.slice(0,60);NOTES.seen=k.seen||0}}catch(e){}
+function friendTabFor(t){t=String(t||"");return /request/i.test(t)?"requests":/invite/i.test(t)?"invites":/message|wrote|said/i.test(t)?"inbox":"overview"}
+function noteIcon(x){return x.kind==="friends"?(/request/i.test(x.text)?"🤝":/invite/i.test(x.text)?"🎮":"💬"):x.level==="err"?"⚠️":/server/i.test(x.text||"")?"🖥️":"🔔"}
+function addNote(x){NOTES.list.unshift({text:String(x.text).slice(0,300),kind:x.kind||"",level:x.level||"",page:x.page||"",at:Date.now()});NOTES.list=NOTES.list.slice(0,60);saveNotes();paintBell()}
+function saveNotes(){try{sessionStorage.setItem("lp.notes",JSON.stringify(NOTES))}catch(e){}}
+function unreadNotes(){return NOTES.list.filter(n=>n.at>NOTES.seen).length+(S.friendsBadge||0)}
+function noteAgo(t){const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"}
+function paintBell(){const b=$("#bell");if(!b)return;const n=unreadNotes();const c=b.querySelector(".n");if(c)c.remove();if(n)b.append(h("span",{class:"n"},n>99?"99+":String(n)));
+ b.title=n?n+" new: open your notifications":"Notifications"}
+function bellMenu(){const box=h("div",{class:"menu right",style:"position:relative"});
+ const panel=h("div",{class:"notepanel",hidden:true,onclick:e=>e.stopPropagation()});
+ const draw=()=>{const fr=S.friendsBadge||0,rows=[];
+  if(S.friendsOn&&fr)rows.push(h("div",{class:"note unread",role:"button",tabindex:"0",onclick:()=>{panel.hidden=true;S.friendTab="incoming";nav("friends")}},h("span",{class:"ni"},"👥"),h("div",{class:"nt"},fr===1?"1 thing waiting from your friends":fr+" things waiting from your friends",h("div",{class:"nw"},"Requests, invites and messages"))));
+  NOTES.list.forEach(n=>rows.push(h("div",{class:"note"+(n.at>NOTES.seen?" unread":""),role:"button",tabindex:"0",onclick:()=>{panel.hidden=true;if(n.page){if(n.page==="friends")S.friendTab=friendTabFor(n.text);nav(n.page)}}},h("span",{class:"ni"},noteIcon(n)),h("div",{class:"nt"},n.text,h("div",{class:"nw"},noteAgo(n.at))))));
+  panel.replaceChildren(h("div",{class:"nh"},"Notifications",NOTES.list.length?h("button",{type:"button",class:"btn small",onclick:()=>{NOTES.list=[];saveNotes();draw();paintBell()}},"Clear"):null),
+   rows.length?h("div",{},...rows):h("p",{class:"small muted",style:"padding:6px 8px"},"Nothing new. Friend requests, invites, messages and server news show up here."))};
+ const bell=h("button",{type:"button",class:"bell",id:"bell","aria-label":"Notifications",onclick:e=>{e.stopPropagation();const open=panel.hidden;closeMenus();document.querySelectorAll(".notepanel").forEach(x=>x.hidden=true);
+  if(open){draw();panel.hidden=false;NOTES.seen=Date.now();saveNotes();setTimeout(paintBell,0)}}},"🔔");
+ document.addEventListener("click",()=>{panel.hidden=true});
+ box.append(bell,panel);setTimeout(paintBell,0);return box}
+
+/* ================= the side nav: every section, one move away. It slides in when the mouse touches the left edge of
+   the window, or when a controller presses left with nothing further left to go to. ================= */
+const SIDE=[["Play",[["home","🏠","Home"],["library","📚","Library"],["tv","📺","TV mode"]]],["Online",[["servers","🖥️","Servers"],["friends","👥","Friends"]]],
+ ["Set up",[["setup","🩺","Doctor's office"],["controllers","🎮","Controllers"],["display","🖼️","Display and video"],["emulators","🧩","Emulators"],["engines","⚙️","Engines"],["saves","💾","Saves"],["storage","🗄️","Storage"]]],
+ ["You",[["profile","🐱","Profile"],["preferences","🎨","Preferences"],["settings","🛠️","Settings"],["privacy","🔒","Permissions"],["help","❓","Help"]]]];
+function sideNav(open){const n=$("#sidenav");if(!n)return;
+ if(open){n.replaceChildren(...SIDE.flatMap(([head,items])=>[h("div",{class:"sh"},head),...items.filter(([id])=>id!=="friends"||true).map(([id,ic,label])=>h("button",{type:"button",class:S.tab===id?"on":"",onclick:()=>{sideNav(false);id==="tv"?enterTvMode({gesture:true}):nav(id)}},h("span",{class:"ic"},ic),label))]));
+  n.classList.add("open");n.setAttribute("aria-hidden","false");S.sideOpen=true}
+ else{n.classList.remove("open");n.setAttribute("aria-hidden","true");S.sideOpen=false}}
+if(!OVERLAY){
+ document.getElementById("edgehot").addEventListener("mouseenter",()=>{if(!S.tvOn)sideNav(true)});
+ document.getElementById("sidenav").addEventListener("mouseleave",e=>{if(e.clientX>8)sideNav(false)});
+ document.getElementById("foottv").addEventListener("click",()=>enterTvMode({gesture:true}));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sideOpen){sideNav(false);e.stopPropagation()}},true);
+ /* a controller (or arrow key) pushing left from the leftmost thing on the page opens it; right or Back closes it */
+ document.addEventListener("keydown",e=>{if(S.tvOn||e.defaultPrevented)return;const a=document.activeElement;
+  if(e.key==="ArrowLeft"&&!S.sideOpen&&a&&a!==document.body&&!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){const r=a.getBoundingClientRect();
+   const left=[...document.querySelectorAll("main button,main a,main [tabindex='0'],#nav button")].some(x=>{const q=x.getBoundingClientRect();return x!==a&&q.width&&q.right<=r.left+2&&Math.abs((q.top+q.bottom)/2-(r.top+r.bottom)/2)<r.height});
+   if(!left&&r.left<window.innerWidth*0.3){sideNav(true);const f=$("#sidenav button.on")||$("#sidenav button");if(f)f.focus();e.preventDefault()}}
+  else if(S.sideOpen&&e.key==="ArrowRight"){sideNav(false);e.preventDefault()}});}
 (async function init(){if(OVERLAY){await overlayInit();return}api("ping").catch(()=>{});try{const s=await api("settings");S.settings=s.values;S.schema=s.schema;applyTheme(s.values.theme);applyBg(s.values.background);S.friendsOn=friendsAvail(s.values)}catch(e){}
  buildMenubar();$("#brand").addEventListener("click",()=>nav("home"));$("#logomartin").append(martin(34));$("#bootmartin").append(martin(96,"hop"));
  try{S.profile=await api("profile")}catch(e){}renderWho();
@@ -4652,7 +5281,7 @@ tr.hot td:first-child{box-shadow:inset 4px 0 0 var(--accent2)}
    Hundreds of little console sprites wiggling at once (one per game tile), plus the page hidden under TV mode, kept
    the browser busy every frame: with a big library a frame took ~100 ms and the controller felt slow. Only the
    focused tile and the current row's title move now, and the hidden page underneath stands still. */
-html.tm-on .chrome *,html.tm-on #main *{animation-play-state:paused!important}
+html.tm-on .chrome *,html.tm-on #main *,html.tm-on #main *::before,html.tm-on #main *::after,html.tm-on #footbar *,html.tm-on #footbar *::after{animation-play-state:paused!important}
 #tvmode .tm-rows .px,#tvmode .tm-rows .px *{animation:none}
 #tvmode .tm-tile:focus .px,#tvmode .tm-row.cur .tm-rt .px{animation:revert-layer}
 #padfocus{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:300;max-width:min(92vw,640px);padding:10px 16px;border-radius:12px;
@@ -4690,18 +5319,21 @@ function tvPixelText(text,opts){opts=opts||{};const u=opts.size||6,gap=opts.gap=
 /* Martin standing, whole: the same head as MARTIN, a body with his paws held together at his chest, and his tail.
    Returns {el, mouth(open)}; size is his width in screen pixels. */
 const MARTIN_FULL=["..DD........DD......",".DGGD......DGGD.....",".DGWDDDDDDDDWGD.....","DWWWWGWWWWGWWWWD....","DWWWWGGWWGGWWWWD....","DWWWWGWGGWGWWWWD....","DWWWEEWWWWEEWWWD....","DWWWEEWWWWEEWWWD....","DWGWWWWPPWWWWGWD....","DWWWWWDWWDWWWWWD....",".DWWWWWDDWWWWWD.....","..DDWWWWWWWWDD......","...DWWWWWWWWD.......","..DWWWWWWWWWWD......",".DWWGWWWWWWGWWD.....",".DWWWGWWWWGWWWD.....",".DWWWGDDDDGWWWD..D..",".DWWWDWWWWDWWWD.DWD.",".DWWDWWDDWWDWWD.DWD.",".DWWDWWDDWWDWWD..DWD",".DWWDPPDDPPDWWD..DWD",".DWWWDDWWDDWWWD..DWD",".DWWWWWGGWWWWWD..DWD",".DWWWWWWWWWWWWD..DWD","..DWWWWWWWWWWD..DWD.","..DWWDDDDDDWWD.DDWD.","..DWWD....DWWDDWWD..","..DDDD....DDDD.DD..."];
-function martinFull(size){const open=MARTIN_FULL.map((r,y)=>y===9?"DWWWWWDPPDWWWWWD"+r.slice(16):r);
- const el=h("div",{class:"ti-martin"},pixels(MARTIN_FULL,size,"martin"));let isOpen=false;
- return{el,mouth(o){if(o===isOpen)return;isOpen=o;el.replaceChildren(pixels(o?open:MARTIN_FULL,size,"martin"))}}}
+function martinFull(size){const base=dressMartin(MARTIN_FULL),open=base.map((r,y)=>y===9?"DWWWWWDPPDWWWWWD"+r.slice(16):r);
+ const el=h("div",{class:"ti-martin"},pixels(base,size,"martin"));let isOpen=false;
+ return{el,mouth(o){if(o===isOpen)return;isOpen=o;el.replaceChildren(pixels(o?open:base,size,"martin"))}}}
 
 /* ---------- sound: everything is synthesised (WebAudio), quiet, and silent when the browser has not allowed audio yet ---------- */
+/* every sound goes through one volume knob: Preferences > Audio > Legacy Player sounds (setting app_volume) */
+function tvOut(ctx){if(!TVA.master||TVA.master.context!==ctx){TVA.master=ctx.createGain();TVA.master.connect(ctx.destination)}
+ const v=(S.settings&&typeof S.settings.app_volume==="number")?S.settings.app_volume:60;TVA.master.gain.value=Math.max(0,Math.min(1,v/60));return TVA.master}
 const TVA={ctx:null};
 function tvAudio(){try{if(!TVA.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;TVA.ctx=new C()}
  if(TVA.ctx.state==="suspended")TVA.ctx.resume().catch(()=>{});return TVA.ctx.state==="running"?TVA.ctx:null}catch(e){return null}}
 function tvHiss(ctx,dur){try{const n=Math.floor(ctx.sampleRate*dur),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
  const s=ctx.createBufferSource();s.buffer=b;const f=ctx.createBiquadFilter();f.type="highpass";f.frequency.value=1400;const g=ctx.createGain(),t=ctx.currentTime;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+.04);g.gain.setValueAtTime(.03,t+dur-.12);g.gain.linearRampToValueAtTime(0,t+dur);
- s.connect(f).connect(g).connect(ctx.destination);s.start(t);s.stop(t+dur+.02)}catch(e){}}
+ s.connect(f).connect(g).connect(tvOut(ctx));s.start(t);s.stop(t+dur+.02)}catch(e){}}
 /* a short cute meow: two detuned oscillators gliding up then down ("mi-aow"), through two moving band-pass "formants" */
 function tvMeow(ctx){try{const t=ctx.currentTime,out=ctx.createGain(),mix=ctx.createGain();
  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.08,t+.05);out.gain.setValueAtTime(.08,t+.3);out.gain.exponentialRampToValueAtTime(.0004,t+.62);
@@ -4710,10 +5342,10 @@ function tvMeow(ctx){try{const t=ctx.currentTime,out=ctx.createGain(),mix=ctx.cr
  [["sawtooth",1,.55],["triangle",2.005,.3]].forEach(([type,mul,vol])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;
   o.frequency.setValueAtTime(560*mul,t);o.frequency.exponentialRampToValueAtTime(860*mul,t+.17);o.frequency.exponentialRampToValueAtTime(540*mul,t+.6);
   g.gain.value=vol;o.connect(g).connect(mix);o.start(t);o.stop(t+.66)});
- mix.connect(f1).connect(out);mix.connect(f2).connect(out);out.connect(ctx.destination)}catch(e){}}
+ mix.connect(f1).connect(out);mix.connect(f2).connect(out);out.connect(tvOut(ctx))}catch(e){}}
 function tvBlip(kind){if(!(S.settings&&S.settings.tv_sounds))return;const ctx=tvAudio();if(!ctx)return;try{const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
  const f={move:740,ok:990,back:520,err:200,row:620}[kind]||740;o.type=kind==="err"?"square":"triangle";o.frequency.setValueAtTime(f,t);if(kind==="ok")o.frequency.exponentialRampToValueAtTime(f*1.5,t+.07);if(kind==="back")o.frequency.exponentialRampToValueAtTime(f*.7,t+.07);
- g.gain.setValueAtTime(kind==="move"?.035:.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.1)}catch(e){}}
+ g.gain.setValueAtTime(kind==="move"?.035:.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(tvOut(ctx));o.start(t);o.stop(t+.1)}catch(e){}}
 
 /* ---------- the state of TV mode ---------- */
 const TVM={on:false,session:0,root:null,rowsEl:null,rows:[],r:0,col:{},layers:[],input:"pad",lib:null,friends:null,intro:null,timers:[],raf:0,prev:{},rep:{},
@@ -4809,12 +5441,16 @@ async function enterTvMode(opts){opts=opts||{};if(typeof OVERLAY!=="undefined"&&
  tvFullscreen(true);
  if(intro)await tvIntro();
  if(TVM.session!==my||!TVM.on)return;
- TVM.root.classList.add("in");
+ TVM.root.classList.add("in");tvPauseBehind(true);
  await data;if(TVM.session!==my||!TVM.on)return;
  tvRender();
  const back=TVM.returnTo;TVM.returnTo=null;if(back)tvRestore(back);else tvFocusAt(0,0,"init");
  tvStartLoops(my)}
-function exitTvMode(opts){opts=opts||{};if(!TVM.on)return;
+/* the page behind TV mode stops animating while TV mode covers it (the CSS rule does the same for anything drawn later) */
+function tvPauseBehind(on){
+ if(on){TVM.paused=document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target;return t&&t.closest&&t.closest("#main,#footbar,.chrome")&&a.playState==="running"});TVM.paused.forEach(a=>{try{a.pause()}catch(e){}})}
+ else{(TVM.paused||[]).forEach(a=>{try{a.play()}catch(e){}});TVM.paused=null}}
+function exitTvMode(opts){opts=opts||{};if(!TVM.on)return;tvPauseBehind(false);
  TVM.on=S.tvOn=false;TVM.session++;
  if(TVM.intro)TVM.intro.end();
  cancelAnimationFrame(TVM.raf);TVM.timers.forEach(clearInterval);TVM.timers=[];clearTimeout(TVM.heroT);
@@ -5161,7 +5797,12 @@ function tvQuickPlay(){if(TVM.layers.length)return;const t=tvCur();if(!t)return;
  if(tvReady(t.g)){tvBlip("ok");tvPlay(t.g)}else{tvBlip("err");tvDetails(t.g)}}
 function tvBack(){if(TVM.layers.length){tvBlip("back");const L=TVM.layers[TVM.layers.length-1];if(L.onBack)L.onBack();else tvClose();return}
  if(TVM.r>0){tvBlip("back");tvFocusAt(0,TVM.col[TVM.rows[0].id]||0);return}
- tvBlip("back");tvConfirm("Exit TV mode?","Legacy Player goes back to its normal window.","Exit TV mode").then(y=>{if(y)exitTvMode()})}
+ tvBlip("back");
+ /* the player can ask for a fast exit: "Exit and don't ask again" remembers it (setting tv_esc; Preferences > TV mode switches it back) */
+ if((S.settings||{}).tv_esc==="exit"){exitTvMode();return}
+ let L;const done=v=>{tvClose(L);if(v==="remember"){if(S.settings)S.settings.tv_esc="exit";api("settings",{key:"tv_esc",value:"exit"}).catch(()=>{});toast("Esc now leaves TV mode straight away. Change it under Preferences > TV mode.")}if(v)exitTvMode()};
+ L=tvSheet(h("div",{},h("h2",{},"Exit TV mode?"),h("p",{},"Legacy Player goes back to its normal window.")),
+  [["Exit TV mode",()=>done("yes"),{primary:true}],["Exit and don't ask again",()=>done("remember")],["Cancel",()=>done(false)]],{row:true,onBack:()=>done(false),label:"Exit TV mode?"})}
 function tvOptions(){if(TVM.layers.length){const L=TVM.layers[TVM.layers.length-1];if(L.onX){L.onX();return}return}const t=tvCur();if(t&&t.opt){tvBlip("ok");t.opt()}else tvBlip("err")}
 
 /* ---------- sheets (layers over the rows): each is driven by the same buttons, with spatial movement ---------- */
@@ -5827,7 +6468,7 @@ function padLivePanel(L){let player=1,raf=0,visible=true;
   h("p",{class:"small muted"},"Press buttons and move the sticks: what the pad sends lights up here, and the row it controls in the table lights up too. The dashed ring is the dead zone."));
  const keys=[...svg.querySelectorAll("[data-s]")],bars=[...svg.querySelectorAll("[data-t]")],dots={l:svg.querySelector('[data-st="l"]'),r:svg.querySelector('[data-st="r"]')},R=13;
  svg.querySelectorAll(".dz").forEach(c=>c.setAttribute("r",(7+R*PAD_DEADZONE).toFixed(1)));     // the dot's edge crosses it when the stick leaves the dead zone
- let sig="";
+ let sig=null;
  const frame=()=>{raf=0;if(!box.isConnected)return;
   const pads=livePads(),key=S.P&&S.P.players&&S.P.players[String(player)],p=pads.find(x=>padKey(x)===key)||pads[0];
   const table=box.parentElement&&box.parentElement.querySelector("table");

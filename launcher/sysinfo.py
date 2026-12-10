@@ -7,6 +7,7 @@ import platform
 import re
 import subprocess
 import sys
+from server.systools import system_tool
 
 _PS = ("$o=@{cpu=@(Get-CimInstance Win32_Processor|Select-Object Name,NumberOfCores,NumberOfLogicalProcessors);"
        "gpu=@(Get-CimInstance Win32_VideoController|Select-Object Name,DriverVersion);"
@@ -77,7 +78,7 @@ def collect() -> dict:
     info: dict = {}
     try:
         if sys.platform.startswith("win"):
-            out = _run(["powershell", "-NoProfile", "-NonInteractive", "-Command", _PS], 25)
+            out = _run([system_tool("powershell"), "-NoProfile", "-NonInteractive", "-Command", _PS], 25)
             info = parse_windows(out) if out.strip() else {}
         elif sys.platform == "darwin":
             info = _mac()

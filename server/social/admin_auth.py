@@ -23,8 +23,6 @@ import json
 import os
 import re
 import secrets
-import subprocess
-import sys
 import tempfile
 import threading
 import time
@@ -80,18 +78,9 @@ def write_private(path: Path, data: bytes) -> None:
 
 
 def restrict(path: Path) -> None:
-    try:
-        os.chmod(path, 0o600)
-    except OSError:
-        pass
-    if sys.platform == "win32":
-        user = os.environ.get("USERNAME")
-        if user:
-            try:
-                subprocess.run(["icacls", str(path), "/inheritance:r", "/grant:r", f"{user}:F"], capture_output=True,
-                               timeout=10, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            except (OSError, subprocess.SubprocessError):
-                pass
+    """Owner-only (server/systools.py: icacls by its full path on Windows, never one found in the current folder)."""
+    from server.systools import restrict_private
+    restrict_private(path)
 
 
 def _hash(password: str, salt: bytes, params: dict) -> bytes:

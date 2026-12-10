@@ -71,7 +71,7 @@ sign updates offline. Close that:
 ```
 irm https://raw.githubusercontent.com/Alpallyoop/legacy-player/main/install.ps1 | iex
 ```
-It downloads the latest release, checks its SHA-256, installs to `%LOCALAPPDATA%\Programs\LegacyPlayer`, adds a Start
+It downloads the latest release, checks its SHA-256 and the maintainers' update signature (refusing an unsigned release from 0.7.51 on), installs to `%LOCALAPPDATA%\Programs\LegacyPlayer`, adds a Start
 menu shortcut and starts the app. Pin a version: save the script and run `.\install.ps1 -Tag v0.7.51`.
 If the repository is private, the one-liner cannot download it: use `-Token <GitHub token with repo read access>` on a saved
 copy of the script, or make the repository public first.

@@ -62,12 +62,58 @@ SETTINGS_SCHEMA: dict[str, dict] = {
         "label": "Featured: link", "help": "An https:// address the card opens. Always labelled Featured so nobody mistakes it for part of the app.",
     },
     "tv_sounds": {
-        "type": "bool", "default": False, "group": "Home page",
+        "type": "bool", "default": False, "group": "Audio",
         "label": "TV mode sounds", "help": "Soft blips when you move around and pick things in TV mode.",
+    },
+    "app_volume": {
+        "type": "int", "min": 0, "max": 100, "default": 60, "group": "Audio",
+        "label": "Legacy Player sounds (%)", "help": "How loud Legacy Player's own sounds are: TV mode blips, the intro, the doctor's office and the test sounds in the Lab. 0 is silent.",
+    },
+    "game_volume": {
+        "type": "int", "min": 0, "max": 100, "default": 100, "group": "Audio",
+        "label": "Game volume in RetroArch (%)", "help": "The volume of games RetroArch plays (NES, SNES, Genesis, Game Boy, PlayStation and more), set each time a game starts. 0 mutes them. Other emulators keep the volume you set inside them.",
+    },
+    "game_mute_unfocused": {
+        "type": "bool", "default": False, "group": "Audio",
+        "label": "Pause RetroArch games when I switch away",
+        "help": "When you click out of the game's window, RetroArch pauses the game (and its sound) until you come back.",
     },
     "setup_done": {
         "type": "bool", "default": False, "group": "You",
         "label": "First-run setup finished", "help": "Turn off to see the welcome steps again next time.",
+    },
+    "martin_collar": {
+        "type": "bool", "default": False, "group": "Look",
+        "label": "Martin wears a collar",
+        "help": "Puts a collar with a little bell on Martin everywhere he appears. Pick its colour below.",
+    },
+    "martin_collar_color": {
+        "type": "choice", "choices": ["red", "blue", "green", "gold", "purple", "pink", "teal", "black"], "default": "red",
+        "group": "Look", "label": "Collar colour",
+        "labels": {"red": "Red", "blue": "Blue", "green": "Green", "gold": "Gold", "purple": "Purple", "pink": "Pink",
+                   "teal": "Teal", "black": "Black"},
+        "help": "The colour of Martin's collar, when he wears one.",
+    },
+    "ui_folds": {
+        "type": "text", "default": "", "optional": True, "max": 4000, "group": "Look", "hidden": True,
+        "label": "Folded sections", "help": "Remembers which sections you folded or opened, so they stay that way next time.",
+    },
+    "tv_esc": {
+        "type": "choice", "choices": ["ask", "exit"], "default": "ask", "group": "TV mode",
+        "labels": {"ask": "Ask me first", "exit": "Leave TV mode straight away"},
+        "label": "Pressing Esc in TV mode",
+        "help": "Esc in TV mode normally asks before leaving. Choose \"Exit and don't ask again\" in that question, or pick here, to leave at once.",
+    },
+    "auto_input_setup": {
+        "type": "bool", "default": True, "group": "Controllers",
+        "label": "Set up my controls in the emulator when a game starts",
+        "help": "Before a game opens, Legacy Player writes the controller or keyboard it sees (with your button mapping) into that emulator's own control settings, so the game plays the way Legacy Player shows. RetroArch gets them as a separate add-on file, so its own settings file is never changed; Dolphin's controller file is backed up once first and put back when this is off. Turn off to leave each emulator's controls alone.",
+    },
+    "stick_dpad": {
+        "type": "choice", "choices": ["auto", "never", "always"], "default": "auto", "group": "Controllers",
+        "labels": {"auto": "Only for consoles without a stick", "never": "Never", "always": "Always"},
+        "label": "Left stick also moves the d-pad",
+        "help": "On consoles that had no analog stick (NES, SNES, Game Boy, Mega Drive...) the left stick can steer like the d-pad. On consoles with a stick it stays a stick, so moving it never presses the d-pad as well. RetroArch.",
     },
     "theme": {
         "type": "choice", "choices": ["dark", "light", "ocean", "forest", "sunset", "rose", "violet", "crimson", "graphite",
@@ -97,7 +143,7 @@ SETTINGS_SCHEMA: dict[str, dict] = {
         "help": "The page you see when Legacy Player starts. Home is the default; TV mode is the big-screen view made for the couch, and you can choose it here or open it any time with F11. Friends opens the Friends page (your friends live on the multiplayer server you use; the Friends permission is asked the first time). The very first start always shows the welcome steps.",
     },
     "tv_intro": {
-        "type": "bool", "default": True, "group": "Home page",
+        "type": "bool", "default": True, "group": "TV mode",
         "label": "Play the TV intro",
         "help": "The short intro when Legacy Player opens in TV mode. Turn off to skip the TV intro and go straight to TV mode.",
     },

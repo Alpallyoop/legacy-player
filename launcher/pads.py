@@ -108,20 +108,78 @@ def translate(profile: dict | None, slot: int) -> dict | None:
     return {"t": "b", "i": slot}
 
 
-def retroarch_pad_config(profile: dict, player: int) -> tuple[list[str], list[str]]:
-    """RetroArch config lines for an XInput-style pad. Returns (lines, notes)."""
+# The analog sticks and triggers as RetroArch's xinput driver numbers them (the same numbers its own XInput autoconfig
+# uses): left stick axes 0/1, right stick 2/3, triggers 4/5. Y is reversed: RetroArch's "plus" is down.
+RETROARCH_XINPUT_ANALOG = {"l_x_plus": "+0", "l_x_minus": "-0", "l_y_plus": "-1", "l_y_minus": "+1",
+                           "r_x_plus": "+2", "r_x_minus": "-2", "r_y_plus": "-3", "r_y_minus": "+3"}
+# Consoles with no analog stick: there the left stick may move the d-pad ("auto"). Everywhere else the stick stays a stick,
+# so moving it never also presses the d-pad.
+NO_STICK_CONSOLES = frozenset({"nes", "snes", "gb", "gbc", "gba", "genesis", "megadrive", "sms", "gg", "pce", "tg16",
+                               "neogeo", "ngp", "ngpc", "ws", "wsc", "atari2600", "atari7800", "lynx", "32x", "segacd",
+                               "virtualboy", "msx", "c64", "arcade", "mame", "fbneo"})
+STICK_DPAD_MODES = ("auto", "never", "always")
+
+
+def stick_dpad_mode(choice: str, console_id: str) -> str:
+    """RetroArch's analog_dpad_mode for this console: "1" lets the left stick move the d-pad, "0" keeps them apart."""
+    if choice == "always":
+        return "1"
+    if choice == "never":
+        return "0"
+    return "1" if str(console_id).lower() in NO_STICK_CONSOLES else "0"
+
+
+def _ra_input(binding: dict) -> tuple[str, str] | None:
+    """(kind, value) for a raw pad input as RetroArch reads it: ("btn", "3"), ("btn", "h0up") or ("axis", "+2").
+    For pads that are not in the standard layout the browser numbers buttons, axes and the hat in DirectInput's own
+    order (buttons 0.., axes X Y Z Rx Ry Rz, the hat last), which is the order RetroArch's DirectInput side uses."""
+    if binding["t"] == "b":
+        return ("btn", str(binding["i"]))
+    if binding["t"] == "a":
+        return ("axis", ("+" if binding["d"] > 0 else "-") + str(binding["i"]))
+    if binding["t"] == "h":
+        direction = {0: "up", 2: "right", 4: "down", 6: "left"}.get(binding["d"])
+        return ("btn", "h0" + direction) if direction else None
+    return None
+
+
+def retroarch_pad_config(profile: dict, player: int, console_id: str = "", stick_dpad: str = "auto") -> tuple[list[str], list[str]]:
+    """RetroArch config lines for one player's pad. Returns (lines, notes).
+
+    Every digital control gets exactly one input and its other kind is cleared ("nul"), so a stick that once was bound to
+    the d-pad or a face button in RetroArch's own settings no longer presses it. The sticks and triggers are written
+    as analog inputs, and whether the left stick also moves the d-pad follows stick_dpad (see stick_dpad_mode)."""
     lines, notes = [], []
-    if not profile.get("standard"):
-        return lines, ["This pad is not in the standard layout, so RetroArch's own auto-detection is left in charge."]
-    lines.append(f'input_player{player}_joypad_index = "{device_index(profile, player)}"')
+    standard = bool(profile.get("standard"))
+    if not standard and not profile.get("bindings"):
+        return lines, ["This pad is not in the standard layout and has not been mapped yet, so RetroArch's own auto-detection is left in charge. Map its buttons once on the Controllers page."]
+    p = f"input_player{player}_"
+    lines.append(f'{p}joypad_index = "{device_index(profile, player)}"')
+    lines.append(f'{p}analog_dpad_mode = "{stick_dpad_mode(stick_dpad, console_id)}"')
     for slot, role in RETROPAD_ROLE.items():
-        if slot in (6, 7):                       # triggers are axes in XInput
-            continue
         binding = translate(profile, slot)
+        if standard and slot in (6, 7) and (binding is None or (binding["t"] == "b" and binding["i"] == slot)):
+            # XInput triggers are analog axes 4 and 5
+            lines += [f'{p}{role}_btn = "nul"', f'{p}{role}_axis = "+{slot - 2}"']
+            continue
         if binding is None:
+            lines += [f'{p}{role}_btn = "nul"', f'{p}{role}_axis = "nul"']
             continue
-        if binding["t"] != "b" or binding["i"] not in RETROARCH_XINPUT_BUTTON:
-            notes.append(f"{STANDARD_NAMES[slot]} uses an axis or trigger, so RetroArch's own setting is kept.")
+        if standard:
+            if binding["t"] == "b" and binding["i"] in RETROARCH_XINPUT_BUTTON:
+                ra = ("btn", RETROARCH_XINPUT_BUTTON[binding["i"]])
+            elif binding["t"] == "b" and binding["i"] in (6, 7):
+                ra = ("axis", f'+{binding["i"] - 2}')
+            else:
+                ra = None
+        else:
+            ra = _ra_input(binding)
+        if ra is None:
+            notes.append(f"{STANDARD_NAMES[slot]} uses an input RetroArch reads differently, so RetroArch's own setting is kept.")
             continue
-        lines.append(f'input_player{player}_{role}_btn = "{RETROARCH_XINPUT_BUTTON[binding["i"]]}"')
+        kind, value = ra
+        other = "axis" if kind == "btn" else "btn"
+        lines += [f'{p}{role}_{kind} = "{value}"', f'{p}{role}_{other} = "nul"']
+    if standard:
+        lines += [f'{p}{name}_axis = "{value}"' for name, value in RETROARCH_XINPUT_ANALOG.items()]
     return lines, notes

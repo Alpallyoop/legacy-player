@@ -77,6 +77,31 @@ def _send(writer: asyncio.StreamWriter, response: dict) -> None:
     writer.write(json.dumps(response, separators=(",", ":")).encode() + b"\n")
 
 
+REPLY_CHUNK = 64 * 1024
+
+
+async def _reply(writer: asyncio.StreamWriter, response: dict, timeout: float) -> None:
+    """Send an answer in pieces, each one handed to the network before the next, all within `timeout`.
+
+    One big write is not enough on Windows: there the network layer accepts a whole send at once however large, so
+    drain() returns at once even when the client never reads, and the connection keeps its slot. Piece by piece, a
+    client that stops reading leaves a piece waiting, the time runs out and the connection is aborted (_drain)."""
+    data = json.dumps(response, separators=(",", ":")).encode() + b"\n"
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + max(0.5, timeout)
+    for start in range(0, len(data), REPLY_CHUNK):
+        writer.write(data[start:start + REPLY_CHUNK])
+        await _drain(writer, deadline - loop.time())
+        if len(data) <= REPLY_CHUNK:
+            return                                  # a small answer: nothing to pace
+        transport = writer.transport
+        while transport.get_write_buffer_size() > 0 and not transport.is_closing():
+            if loop.time() >= deadline:
+                _abort(writer)
+                raise ConnectionError("the client stopped reading")
+            await asyncio.sleep(0.002)
+
+
 def _abort(writer: asyncio.StreamWriter) -> None:
     """Drop the connection now, with whatever is still unsent: close() would wait for a client that never reads."""
     try:
@@ -296,8 +321,7 @@ async def handle_client(
                 except Exception:                      # anything else (huge numbers, odd types, deep nesting): a plain no
                     response = {"ok": False, "error": "bad request"}
             failed_in_a_row = 0 if response.get("ok") else failed_in_a_row + 1
-            _send(writer, response)
-            await _drain(writer, write_time())
+            await _reply(writer, response, write_time())
             if failed_in_a_row >= MAX_FAILED_IN_A_ROW:
                 break
     except (OSError, ConnectionError, ssl.SSLError):

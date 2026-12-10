@@ -22,6 +22,104 @@ param(
 # always wait for Enter so the message stays on screen.
 $lpViaIex = -not $PSCommandPath -and -not $MyInvocation.MyCommand.Path
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Update signing (docs/RELEASE.md, "Update signing"). Releases from 0.7.51 on carry <zip>.sig: an Ed25519 signature
+# by the maintainers' key over the tag, the zip's name and its SHA-256 (launcher/selfupdate.py, signed_message). The
+# app checks it before every update; the installer checks it here before installing. Keep this list the same as
+# UPDATE_SIGNING_KEYS in launcher/version.py (a test compares them).
+$LpUpdateSigningKeys = @(
+    'c2109f91534e579f19a5e79e8df20192acf92046f423e9ffccfc6724ff371054'
+)
+$LpFirstSignedVersion = [version]'0.7.51'
+
+# Ed25519 signature check (RFC 8032, verification only), in plain PowerShell: Windows PowerShell 5.1 has no Ed25519.
+# Public data only, so it does not need to run in constant time.
+Add-Type -AssemblyName System.Numerics
+function LpEdMod([System.Numerics.BigInteger]$a) {
+    $p = $script:LpEdP; $r = [System.Numerics.BigInteger]::Remainder($a, $p)
+    if ($r.Sign -lt 0) { $r = $r + $p }
+    return $r
+}
+function LpEdInv([System.Numerics.BigInteger]$a) { return [System.Numerics.BigInteger]::ModPow((LpEdMod $a), $script:LpEdP - 2, $script:LpEdP) }
+function LpEdInt([byte[]]$le) { return [System.Numerics.BigInteger]::new([byte[]]($le + [byte]0)) }   # little-endian, unsigned
+function LpEdAdd($P, $Q) {
+    $x1 = $P[0]; $y1 = $P[1]; $x2 = $Q[0]; $y2 = $Q[1]
+    $t = LpEdMod ($script:LpEdD * $x1 * $x2 * $y1 * $y2)
+    $x3 = LpEdMod (($x1 * $y2 + $y1 * $x2) * (LpEdInv ($t + 1)))
+    $y3 = LpEdMod (($y1 * $y2 + $x1 * $x2) * (LpEdInv ([System.Numerics.BigInteger]::One - $t)))
+    return ,@($x3, $y3)
+}
+function LpEdMul([System.Numerics.BigInteger]$k, $P) {
+    $R = @([System.Numerics.BigInteger]::Zero, [System.Numerics.BigInteger]::One)
+    $Q = $P
+    while ($k.Sign -gt 0) {
+        if (-not $k.IsEven) { $R = LpEdAdd $R $Q }
+        $Q = LpEdAdd $Q $Q
+        $k = $k / 2
+    }
+    return ,$R
+}
+function LpEdDecode([byte[]]$b) {
+    if ($b.Length -ne 32) { return $null }
+    $c = [byte[]]$b.Clone(); $sign = ($c[31] -shr 7) -band 1; $c[31] = $c[31] -band 0x7f
+    $y = LpEdInt $c
+    if ($y -ge $script:LpEdP) { return $null }
+    $u = LpEdMod ($y * $y - 1); $v = LpEdMod ($script:LpEdD * $y * $y + 1)
+    $x2 = LpEdMod ($u * (LpEdInv $v))
+    $x = [System.Numerics.BigInteger]::ModPow($x2, ($script:LpEdP + 3) / 8, $script:LpEdP)
+    if ((LpEdMod ($x * $x - $x2)) -ne 0) { $x = LpEdMod ($x * $script:LpEdI) }
+    if ((LpEdMod ($x * $x - $x2)) -ne 0) { return $null }
+    if ($x.IsZero -and $sign -eq 1) { return $null }
+    if ([int]($x % 2) -ne $sign) { $x = $script:LpEdP - $x }
+    return ,@($x, $y)
+}
+function LpEdEncode($P) {
+    $out = New-Object byte[] 32
+    $bytes = $P[1].ToByteArray()
+    [Array]::Copy($bytes, $out, [Math]::Min(32, $bytes.Length))
+    if (-not $P[0].IsEven) { $out[31] = $out[31] -bor 0x80 }
+    return ,$out
+}
+function LpHex([string]$hex) {
+    if ($hex.Length % 2) { return $null }
+    try { return ,[byte[]](0..($hex.Length / 2 - 1) | ForEach-Object { [Convert]::ToByte($hex.Substring($_ * 2, 2), 16) }) } catch { return $null }
+}
+function Test-LpEd25519([byte[]]$Public, [byte[]]$Message, [byte[]]$Signature) {
+    if (-not $script:LpEdP) {
+        $script:LpEdP = [System.Numerics.BigInteger]::Pow(2, 255) - 19
+        $script:LpEdL = [System.Numerics.BigInteger]::Pow(2, 252) + [System.Numerics.BigInteger]::Parse('27742317777372353535851937790883648493')
+        $script:LpEdD = LpEdMod ([System.Numerics.BigInteger](-121665) * (LpEdInv 121666))
+        $script:LpEdI = [System.Numerics.BigInteger]::ModPow(2, ($script:LpEdP - 1) / 4, $script:LpEdP)
+        $script:LpEdB = @([System.Numerics.BigInteger]::Parse('15112221349535400772501151409588531511454012693041857206046113283949847762202'),
+                          [System.Numerics.BigInteger]::Parse('46316835694926478169428394003475163141307993866256225615783033603165251855960'))
+    }
+    if (-not $Public -or -not $Signature -or $Public.Length -ne 32 -or $Signature.Length -ne 64) { return $false }
+    $A = LpEdDecode $Public
+    $Rb = [byte[]]$Signature[0..31]
+    $R = LpEdDecode $Rb
+    if (-not $A -or -not $R) { return $false }
+    $S = LpEdInt ([byte[]]$Signature[32..63])
+    if ($S -ge $script:LpEdL) { return $false }
+    $sha = [System.Security.Cryptography.SHA512]::Create()
+    try { $h = LpEdInt $sha.ComputeHash([byte[]]($Rb + $Public + $Message)) } finally { $sha.Dispose() }
+    $h = [System.Numerics.BigInteger]::Remainder($h, $script:LpEdL)
+    $left = LpEdEncode (LpEdMul $S $script:LpEdB)
+    $right = LpEdEncode (LpEdAdd $R (LpEdMul $h $A))
+    return (($left -join ',') -eq ($right -join ','))
+}
+function Test-LpUpdateSignature([string]$Tag, [string]$Name, [string]$Sha256, [string]$SigText) {
+    $words = @(($SigText.Trim()) -split '\s+')
+    $sig = LpHex $words[0]
+    if (-not $sig) { return $false }
+    $msg = [Text.Encoding]::UTF8.GetBytes("legacy-player-update-v1`n$Tag`n$Name`n$($Sha256.ToLower())`n")
+    foreach ($k in $LpUpdateSigningKeys) {
+        $pub = LpHex $k
+        if ($pub -and (Test-LpEd25519 $pub $msg $sig)) { return $true }
+    }
+    return $false
+}
+# ---------------------------------------------------------------------------------------------------------------------
+
 function Install-LegacyPlayer {
     param([string]$Repo, [string]$Tag, [string]$Token, [switch]$NoLaunch, [string]$Dest, [switch]$Pause, [switch]$NoShortcut)
     # Function scope: these do not leak into the caller's session when run through iex.
@@ -61,6 +159,23 @@ function Install-LegacyPlayer {
             if ($expected -ne $actual) { throw "The download is damaged or was changed (checksum mismatch). Nothing was installed." }
             Write-Host "Checksum OK."
         } else { throw "This release has no checksum file, so I can not check the download. Nothing was installed." }
+
+        # Who published it: the maintainers' update signature (releases from 0.7.51 on are all signed).
+        $sigAsset = $release.assets | Where-Object { $_.name -eq ($zipAsset.name + '.sig') } | Select-Object -First 1
+        $relVersion = $null
+        try { $relVersion = [version](($release.tag_name -replace '^v', '') -replace '[^0-9.].*$', '') } catch { }
+        if ($sigAsset) {
+            $sigFile = Join-Path $tmp $sigAsset.name
+            Invoke-WebRequest -Uri $sigAsset.url -Headers $dl -OutFile $sigFile -UseBasicParsing
+            if (-not (Test-LpUpdateSignature $release.tag_name $zipAsset.name $actual (Get-Content -LiteralPath $sigFile -Raw))) {
+                throw "The release's update signature does not match the maintainers' key, so it may not be genuine. Nothing was installed."
+            }
+            Write-Host "Update signature OK (signed by the maintainers)."
+        } elseif (-not $relVersion -or $relVersion -ge $LpFirstSignedVersion) {
+            throw "Release $($release.tag_name) has no update signature, but every release from $LpFirstSignedVersion on is signed. Nothing was installed."
+        } else {
+            Write-Host "Note: $($release.tag_name) is older than update signing ($LpFirstSignedVersion), so only its checksum was checked."
+        }
 
         $stuck = @()
         foreach ($p in @(Get-Process -Name LegacyPlayer -ErrorAction SilentlyContinue)) {

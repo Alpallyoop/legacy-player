@@ -14,6 +14,7 @@ import subprocess
 import sys
 import threading
 import time
+from server.systools import which_absolute
 
 DOWNLOAD_PAGE = "https://tailscale.com/download"
 _CGNAT = ipaddress.ip_network("100.64.0.0/10")
@@ -27,7 +28,7 @@ def is_private_link_address(text: str) -> bool:
 
 
 def find_tailscale() -> str | None:
-    found = shutil.which("tailscale")
+    found = which_absolute("tailscale")
     if found:
         return found
     if sys.platform == "win32":
@@ -85,7 +86,7 @@ INSTALL = {"state": "idle", "message": ""}        # idle | installing | done | e
 
 
 def winget_path() -> str | None:
-    return shutil.which("winget") if sys.platform == "win32" else None
+    return which_absolute("winget") if sys.platform == "win32" else None
 
 
 def install_state() -> dict:

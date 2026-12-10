@@ -173,6 +173,7 @@ class _TvApp(unittest.TestCase):
         first = cls.context.new_page()
         first.goto(found.group(0))            # the one-time link sets the session cookie for this browser context
         first.wait_for_selector("#nav button", state="attached")
+        cls.home = first.url.split("#", 1)[0]  # the window's own address (/w/<id>/), where its cookie is sent
         first.evaluate("async () => { await api('settings', {key: 'setup_done', value: true}); }")
         cls.configure(first)
         first.close()
@@ -200,7 +201,7 @@ class _TvApp(unittest.TestCase):
             page.add_init_script(FAKE_PAD)
         if before:
             before(page)
-        page.goto(f"http://127.0.0.1:{self.port}/")
+        page.goto(self.home)
         page.wait_for_selector("#nav button", state="attached")
         page.evaluate("async ([p, i]) => { await api('settings', {key: 'start_page', value: p}); await api('settings', {key: 'tv_intro', value: i}); }", [start_page, intro])
         page.reload()
@@ -455,6 +456,7 @@ class TvModeTests(_TvApp):
         page = self.open(start_page="home", pad=True)
         page.evaluate('nav("controllers")')
         page.wait_for_selector(".lpanel")
+        page.locator(".lpanel").scroll_into_view_if_needed()     # the panel only draws while it is on screen
         self.until(page, "!document.querySelector('.lpanel').classList.contains('none')")
         self.assertIn("Test Pad", page.inner_text(".lpanel"))
         self.assertEqual(0, page.locator('.lpanel [data-s="0"].on').count())
@@ -908,7 +910,7 @@ class TvControllerTests(_TvApp):
         page = self.open(start_page="home")
         page.wait_for_selector("text=Your emulators")
         self.assertNotIn("Console mode", page.inner_text("#nav"))
-        page.click("#nav >> text=TV mode")                 # the tab that was Console mode
+        page.click("#foottv")                              # TV mode, in the middle of the footer bar
         self.ready(page)
         page.evaluate("exitTvMode()")
         self.until(page, "!document.querySelector('#tvmode')", 3)
