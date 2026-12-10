@@ -65,9 +65,25 @@ def which_absolute(name: str) -> str | None:
         norm = os.path.normcase(os.path.abspath(folder))
         if norm == here:
             continue
-        found = shutil.which(name, path=folder)
-        if found and os.path.isabs(found) and os.path.normcase(os.path.dirname(os.path.abspath(found))) == norm:
-            return os.path.abspath(found)
+        found = _program_in(folder, name)
+        if found:
+            return found
+    return None
+
+
+def _program_in(folder: str, name: str) -> str | None:
+    """`name` as a program file in exactly this folder, or None. shutil.which is not used here: on Windows it looks in
+    the current folder first even when given a path, so it could answer with a planted copy instead."""
+    if os.path.dirname(name):
+        return None
+    names = [name]
+    if sys.platform == "win32":
+        exts = [e for e in (os.environ.get("PATHEXT") or ".COM;.EXE;.BAT;.CMD").lower().split(";") if e]
+        names = ([name] if os.path.splitext(name)[1].lower() in exts else []) + [name + e for e in exts]
+    for candidate in names:
+        full = os.path.join(os.path.abspath(folder), candidate)
+        if os.path.isfile(full) and (sys.platform == "win32" or os.access(full, os.X_OK)):
+            return full
     return None
 
 
